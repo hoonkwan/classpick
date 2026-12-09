@@ -304,6 +304,11 @@
     var el = document.getElementById("in-here"); if (!el || !window.INAgent) return;
     INAgent.create(config()).mount(el);
   }
-  function route(sub) { document.body.classList.toggle("in-hide-orb", sub === "find" || sub === "admin" || sub === "register"); }
-  window.CPF = { view: view, mount: mount, ensureFloating: ensureFloating, route: route, _score: score, _recommend: recommend };
+  /* 첫 화면 위 절반 — 들어오자마자 아이엔이 질문부터 (항상 켜져 있음) */
+  function mountTop(el) {
+    if (!el || !window.INAgent || el.firstChild) return;
+    INAgent.create(config()).mount(el);
+  }
+  function route(sub) { document.body.classList.toggle("in-hide-orb", sub === "find" || sub === "admin" || sub === "register" || sub === "gate"); }
+  window.CPF = { view: view, mount: mount, mountTop: mountTop, ensureFloating: ensureFloating, route: route, _score: score, _recommend: recommend };
 })();

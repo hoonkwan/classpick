@@ -945,12 +945,19 @@ function vGate(){
   if(!demo.length){demo=ALL.filter(function(c){return c.slots.length}).slice(0,8);demoArea=demo[0]?demo[0].area:""}
   var names=uniq(ALL.map(function(c){return c.teacher})).filter(function(n){return n&&!isTeam(n)&&photo(n)}).sort(function(x,y){return idx(SUBJ,(TEACH[x]||{}).s)-idx(SUBJ,(TEACH[y]||{}).s)||x.localeCompare(y,"ko")});
   var slug=function(area){return area==="사직"?"sajik":"centum"};
+  var nAc=uniq(ALL.map(function(c){return c.academy})).length;
   return'<div class="mp gx">'
-    +'<section class="mp-hero gx-hero"><div class="mp-hero-bg"></div><div class="mp-hero-in gx-hero-in"><div class="gx-copy">'
+    /* 들어오자마자 아이엔 — 위 절반은 대화로 수업 찾기, 아래는 기존 시간표 */
+    +'<section class="mp-hero in-top" aria-label="아이엔과 수업 찾기"><div class="mp-hero-bg"></div><div class="in-top-in">'
+    +'<div class="in-top-copy"><div class="mp-eyebrow">클래스픽 아이엔</div>'
+    +'<h1 class="in-top-h1">우리 아이에게 맞는 수업,<br><span>아이엔이 먼저 물어볼게요.</span></h1>'
+    +'<p class="in-top-sub">학년, 과목, 지금 성적과 목표만 답하면 센텀·사직 '+nAc+'개 학원의 수업 '+ALL.length+'개 중에서 성적을 올릴 수업을 골라 드려요. 버튼만 눌러도 되고, 한 문장으로 써도 돼요.</p>'
+    +'<button type="button" class="in-top-skip" onclick="document.getElementById(\'tt\').scrollIntoView({behavior:\'smooth\'})">시간표부터 볼게요 ↓</button></div>'
+    +'<div class="in-top-chat" id="in-top-here"></div></div></section>'
+    +'<section class="mp-hero gx-hero" id="tt"><div class="mp-hero-bg"></div><div class="mp-hero-in gx-hero-in"><div class="gx-copy">'
     +'<div class="mp-eyebrow">부산 센텀 · 사직 학원 시간표</div>'
     +'<h1 class="mp-h1 gx-h1"><span class="ln">학원 시간표,</span><br><span class="accent ln">한 장으로 겹쳐 보세요.</span></h1>'
     +'<p class="mp-sub">요일·시간·선생님을 학원마다 따로 묻지 않아도 됩니다. 동네를 고르고, 학년과 과목을 고르고, 마음에 드는 수업을 내 시간표에 담으면 겹치는 시간이 바로 보입니다.</p>'
-    +'<a class="gx-find" href="#/find"><b>아이엔에게 수업 찾기 맡기기</b><span>지금 성적과 목표를 말하면, 그 차이를 메우는 수업만 골라 드려요</span><i aria-hidden="true">→</i></a>'
     +'<div class="gx-regions">'+REGIONS.map(function(g){var st=regStats(g.area);
       return'<a class="gx-reg" href="#/'+g.slug+'">'+(recent===g.slug?'<em>최근</em>':'')+'<b>'+g.area+'</b><span>수업 '+st.n+' · 선생님 '+st.teachers+'</span><i aria-hidden="true">→</i></a>'}).join("")+'</div></div>'
     +(demo.length?'<figure class="gx-demo"><figcaption><span>'+esc(demoArea)+' · 예비고1 겨울 PRE H</span><b>실제 시간표 · 수업 '+demo.length+'개</b></figcaption>'+gxWeek(demo)
@@ -1082,7 +1089,8 @@ function render(){
   var key=r.reg+"/"+r.sub+"/"+r.arg;if(key!==lastKey){if(lastKey!==null)window.scrollTo(0,0);lastKey=key}
   $("#foot-data").textContent=(RAW.source||"")+" · "+(RAW.updated||"")+" 반영 · 수업 "+ALL.length+"개";
   if(window.CPS)CPS.leave();
-  if(window.CPF){CPF.ensureFloating();CPF.route(r.reg?"":r.sub)}
+  var gate=!r.reg&&!r.sub;
+  if(window.CPF){CPF.ensureFloating();CPF.route(gate?"gate":(r.reg?"":r.sub));if(gate)CPF.mountTop(document.getElementById("in-top-here"))}
 }
 var toastT;
 function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("on")},2000)}
