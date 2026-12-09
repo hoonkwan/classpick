@@ -13,6 +13,8 @@
   function mount(root) {
     var el = $("#adm-root", root); if (!el) return;
     if (!window.CPB || CPB.mode === "off") {
+      // 백엔드가 없어도 운영 관리(현황·강좌 점검·광고 슬롯)는 연다 — js/ops.js
+      if (window.CPOps) return CPOps.standalone(el);
       el.innerHTML = '<div class="adm-off form"><h1>관리자</h1><p>백엔드가 아직 연결되지 않았습니다. <code>data/config.js</code> 에 클래스픽 전용 Supabase 주소와 공개키를 넣은 뒤 사용할 수 있습니다.</p></div>';
       return;
     }
@@ -46,10 +48,12 @@
       + '<div class="adm-tabs" role="tablist">'
       + ["academy", "teacher", "course"].map(function (k) { return '<button type="button" role="tab" data-ad="tab" data-tabv="' + k + '" aria-selected="' + (tab === k) + '">대기 ' + KIND[k] + ' <b>' + cnt(k) + '</b></button>'; }).join("")
       + '<button type="button" role="tab" data-ad="tab" data-tabv="pub" aria-selected="' + (tab === "pub") + '">공개 중</button>'
-      + '<button type="button" role="tab" data-ad="tab" data-tabv="log" aria-selected="' + (tab === "log") + '">처리 기록</button></div>'
+      + '<button type="button" role="tab" data-ad="tab" data-tabv="log" aria-selected="' + (tab === "log") + '">처리 기록</button>'
+      + (window.CPOps ? CPOps.tabs.map(function (t) { return '<button type="button" role="tab" data-ad="tab" data-tabv="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + '</button>'; }).join("") : '') + '</div>'
       + '<div id="adm-body"></div>';
     var body = $("#adm-body", el);
-    if (tab === "pub") body.innerHTML = pubHTML();
+    if (/^ops-/.test(tab) && window.CPOps) CPOps.render(tab, body);
+    else if (tab === "pub") body.innerHTML = pubHTML();
     else if (tab === "log") body.innerHTML = logHTML();
     else {
       var list = subs.filter(function (x) { return x.kind === tab && x.status === "pending"; });
