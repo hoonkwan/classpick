@@ -411,8 +411,9 @@
     nav.innerHTML =
       '<a href="' + homeHref + '"' + (sub === "home" || sub === "gate" ? ' aria-current="page"' : '') + '><b>홈</b></a>'
       + '<a href="' + listHref + '"' + (sub === "list" ? ' aria-current="page"' : '') + '><b>전체 시간표</b></a>'
+      + '<a href="#/find"' + (sub === "find" ? ' aria-current="page"' : '') + '><b>수업 찾기</b></a>'
       + '<a href="#/plan"' + (sub === "plan" ? ' aria-current="page"' : '') + '><b>내 시간표' + (n ? ' <i>' + n + '</i>' : '') + '</b></a>'
-      + '<a href="#/register"' + (sub === "register" ? ' aria-current="page"' : '') + '><b>수업 등록</b></a>';
+      ;
   }
 
   /* ───────── 떠 있는 「내 시간표」 띠 ───────── */

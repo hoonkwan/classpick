@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230F766E'/%3E%3Cpath d='M9 11h14M9 16h14M9 21h8' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
 <style>
 /* ═════════ 클래스픽 디자인 시스템 v5 ═════════
    원칙: 무채색 바탕 + 브랜드 1색(틸) · 굵은 타이포와 넉넉한 여백으로 위계 · 장식 대신 정렬
@@ -399,7 +399,7 @@ img{display:block;max-width:100%}
 .adm-n{font-size:16px;color:var(--sub)}
 </style>
 <link rel="stylesheet" href="css/v6.css">
-<link rel="stylesheet" href="css/in-pickle.css">
+<link rel="stylesheet" href="css/in-agent.css">
 </head>
 <body>
 <noscript><div class="noscript">클래스픽은 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 켜 주세요.</div></noscript>
@@ -450,6 +450,9 @@ img{display:block;max-width:100%}
 <script src="js/register.js"></script>
 <script src="data/promo.js"></script>
 <script src="js/ops.js"></script>
+<script src="js/sales.js"></script>
+<script src="js/in-agent.js"></script>
+<script src="js/find.js"></script>
 <script src="js/admin.js"></script>
 <script src="js/showcase.js"></script>
 <script>
@@ -460,9 +463,9 @@ img{display:block;max-width:100%}
 var DAYS=["월","화","수","목","금","토","일"];
 var SUBJ=["국어","영어","수학"];
 var GRADE_ORDER=["예비고1","고1","고2","고3","고등","중1","중2","중3","중등"];
-var PROG_ORDER=["PRE H","학교 내신","SU.MID","M","정시파이터","개별진도"];
+var PROG_ORDER=["PRE H","수능대비","학교 내신","겨울특강","예비고1 특강","SU.MID","M","정시파이터","개별진도"];
 /* 학년 칩 = 학부모가 고르는 단위. 강좌 학년값(g)을 칩으로 묶는다 */
-var GCHIPS=[["예비고1","예비고1",["예비고1"]],["고1","고1",["고1"]],["고2","고2",["고2"]],["고등","고등 정규",["고등","고3"]],["중등","중등",["중1","중2","중3","중등"]]];
+var GCHIPS=[["예비고1","예비고1",["예비고1"]],["고1","고1",["고1"]],["고2","고2",["고2"]],["고3","고3",["고3"]],["고등","고등 정규",["고등"]],["중등","중등",["중1","중2","중3","중등"]]];
 var MAIL="class-pick@naver.com";
 var K_NOTICE="classpick:notice:dismissed:v2";
 var TODAY=new Date();TODAY.setHours(0,0,0,0);
@@ -524,11 +527,28 @@ var BYID={};COURSES.forEach(function(c){BYID[c.id]=c});
 /* ───────── 지역(대분류) — 센텀 / 사직. 지역 화면에서는 COURSES·ACADS 가 그 지역 것만 가리킨다 ───────── */
 var REGIONS=[{slug:"centum",area:"센텀"},{slug:"sajik",area:"사직"}];
 var K_REGION="classpick:region:v1";
-var ALL=COURSES, ACADS_ALL=ACADS, REG="", RA="", RP="#/";
+var ALL=COURSES, ANY=COURSES, ACADS_ALL=ACADS, REG="", RA="", RP="#/";
+/* ───────── 수강 시작 달 — 학원 시간표는 달마다 새로 나온다 ─────────
+   RAW.terms = {센텀:[11,1], 사직:[11]} : 그 동네의 「전체 시간표」가 나온 달.
+   M월에 들을 수 있는 수업 = M월 이전(포함) 가장 최근 전체 시간표 ~ M월 사이에 표시된 수업.
+   예) 12월: 센텀 11월 시간표가 계속 / 1월: 센텀 1월 겨울방학 시간표, 사직은 1월판이 나오기 전까지 11월 기준 */
+var K_MON="classpick:month:v1";
+var TERM_ORDER=[9,10,11,12,1,2,3,4,5,6,7,8];function tord(m){return TERM_ORDER.indexOf(+m)}
+var CUR_M=TODAY.getMonth()+1;
+var MONTHS=[0,1,2,3].map(function(i){return(CUR_M-1+i)%12+1});
+function termsOf(area){return((RAW.terms||{})[area]||[]).slice().sort(function(a,b){return tord(a)-tord(b)})}
+function baseTerm(area,M){var b=null;termsOf(area).forEach(function(t){if(tord(t)<=tord(M))b=t});return b}
+function inMonth(c,M){if(!M)return true;var b=baseTerm(c.area,M),lo=b==null?-1:tord(b),hi=tord(M);return c.months.some(function(m){var o=tord(m);return o>=lo&&o<=hi})}
+/* M월판 시간표가 따로 나왔는지 (없으면 이전 시간표 기준이라고 알려 준다) */
+function termNote(area,M){var b=baseTerm(area,M);return b===+M?"":b==null?"시간표 준비 중":b+"월 시간표 기준 (" +M+"월판 준비 중)"}
+var MON=+lget(K_MON,0)||0;if(MONTHS.indexOf(MON)<0)MON=CUR_M;
+function setMonth(m){MON=MONTHS.indexOf(+m)>=0?+m:CUR_M;lset(K_MON,MON)}
+function monName(m){return m===CUR_M?m+"월 (지금)":m===1&&CUR_M===12?"2027년 1월":m+"월"}
 function regOf(slug){for(var i=0;i<REGIONS.length;i++)if(REGIONS[i].slug===slug)return REGIONS[i];return null}
 function regByArea(area){for(var i=0;i<REGIONS.length;i++)if(REGIONS[i].area===area)return REGIONS[i];return null}
 function setRegion(slug){
   var g=regOf(slug);REG=g?g.slug:"";RA=g?g.area:"";RP="#/"+(REG?REG+"/":"");
+  ALL=ANY.filter(function(c){return inMonth(c,MON)});
   COURSES=RA?ALL.filter(function(c){return c.area===RA}):ALL;
   ACADS=RA?ACADS_ALL.filter(function(a){return a.area===RA}):ACADS_ALL;
   if(REG)lset(K_REGION,REG);
@@ -539,7 +559,7 @@ function dbCourseToRaw(c){return{id:c.id,ac:c.academy_id,a:c.area,s:c.subject,p:
 var STATIC={courses:null,acads:null,teach:null};
 function mergeRemote(pub){
   if(!pub)return false;
-  if(!STATIC.courses){STATIC.courses=ALL.slice();STATIC.acads=ACADS_ALL.slice();STATIC.teach=JSON.parse(JSON.stringify(TEACH))}
+  if(!STATIC.courses){STATIC.courses=ANY.slice();STATIC.acads=ACADS_ALL.slice();STATIC.teach=JSON.parse(JSON.stringify(TEACH))}
   /* 매번 정적 데이터에서 다시 쌓는다 → 내리기(takedown)도 바로 빠진다 */
   ACADS_ALL=STATIC.acads.slice();ACBY={};ACADS_ALL.forEach(function(a){ACBY[a.id]=a});
   Object.keys(TEACH).forEach(function(k){delete TEACH[k]});Object.keys(STATIC.teach).forEach(function(k){TEACH[k]=STATIC.teach[k]});
@@ -548,11 +568,11 @@ function mergeRemote(pub){
     var i=ACADS_ALL.findIndex(function(x){return x.id===row.id});if(i>=0)ACADS_ALL[i]=row;else ACADS_ALL.push(row);ACBY[row.id]=row;
   });
   (pub.teachers||[]).forEach(function(t){TEACH[t.name]={s:t.subject||"",quote:t.quote||"",bio:t.bio||"",photo:t.photo_url||(TEACH[t.name]||{}).photo||""}});
-  ALL=STATIC.courses.map(function(c){return c.raw?normCourse(c.raw):c});
+  ANY=STATIC.courses.map(function(c){return c.raw?normCourse(c.raw):c});
   (pub.courses||[]).forEach(function(c){
-    var n=normCourse(dbCourseToRaw(c));var i=ALL.findIndex(function(x){return x.id===n.id});if(i>=0)ALL[i]=n;else ALL.push(n);
+    var n=normCourse(dbCourseToRaw(c));var i=ANY.findIndex(function(x){return x.id===n.id});if(i>=0)ANY[i]=n;else ANY.push(n);
   });
-  ALL.sort(cmp);BYID={};ALL.forEach(function(c){BYID[c.id]=c});
+  ANY.sort(cmp);BYID={};ANY.forEach(function(c){BYID[c.id]=c});ALL=ANY.filter(function(c){return inMonth(c,MON)});
   return true;
 }
 function loadRemote(){
@@ -685,7 +705,7 @@ function chips(key,items){
 }
 function vList(){
   var schools=uniq(COURSES.map(function(c){return c.school})).sort(function(a,b){return a.localeCompare(b,"ko")});
-  return seasonHTML()+'<section class="filters" id="filters"><div class="wrap wide">'
+  return monthBar()+seasonHTML()+'<section class="filters" id="filters"><div class="wrap wide">'
     +'<div class="chips" role="group" aria-label="학년">'+chips("g",GCHIPS.map(function(g){return[g[0],g[1]]}))+'<span class="vsep"></span>'+chips("s",SUBJ.map(function(x){return[x,x]}))+'</div>'
     +'<div class="chips day-chips" role="group" aria-label="요일 및 충돌 필터">'
     +chips("d",DAYS.map(function(d){return[d,d]}))
@@ -699,16 +719,23 @@ function vList(){
     +'<label class="sr" for="fq">검색</label><input id="fq" class="inp" type="search" placeholder="검색 (선생님, 공통수학, 토 …)" value="'+esc(F.q)+'" autocomplete="off"></div>'
     +'</div></section><div class="wrap wide" id="res"></div>';
 }
+/* 수강 시작 달 고르기 — 지금 · 다음 달들. 그 달 시간표가 아직 없으면 「몇 월 기준」으로 알려 준다 */
+function monthBar(){
+  var note=RA?termNote(RA,MON):"";
+  return'<div class="monbar"><div class="wrap wide"><span class="mb-l">언제부터 다닐까요</span><div class="mb-seg" role="group" aria-label="수강 시작 달">'
+    +MONTHS.map(function(m){var has=termsOf(RA||"센텀").indexOf(m)>=0&&m!==CUR_M;return'<button type="button" data-mon="'+m+'" aria-pressed="'+(MON===m)+'">'+esc(monName(m))+(has?'<i>새 시간표</i>':'')+'</button>'}).join("")
+    +'</div><a class="mb-find" href="#/find">아이엔에게 맞는 수업 묻기</a>'+(note?'<span class="mb-note">'+esc(note)+'</span>':(MON!==CUR_M&&tord(MON)>tord(11)?'<span class="mb-note">1·2월 시간표의 학년은 3월 새 학년 기준</span>':''))+'</div></div>';
+}
 /* 시즌 띠 — 지금 데이터에서 개강을 앞둔 예비고1 PRE H 를 한 줄로. 누르면 예비고1 필터 */
 function seasonHTML(){
   var pre=COURSES.filter(function(c){return c.prog==="PRE H"});
   if(!pre.length)return"";
   var up=pre.filter(function(c){var d=soonDiff(c);return d!=null&&d>=0});
   var m=TODAY.getMonth()+1;
-  var txt=up.length?'<b>예비고1 겨울 PRE H</b> '+m+'월 개강 · 수업 '+up.length+'개':'<b>예비고1 PRE H</b> 수업 '+pre.length+'개';
+  var txt=up.length?'<b>예비고1 겨울 PRE H</b> 개강 예정 · 수업 '+up.length+'개':'<b>예비고1 PRE H</b> 수업 '+pre.length+'개';
   return'<button type="button" class="season" data-f="g" data-val="예비고1" aria-pressed="'+(F.g==="예비고1")+'"><span class="wrap wide"><i aria-hidden="true"></i><span class="tx">'+txt+'</span><em>'+(F.g==="예비고1"?"적용됨":"보기")+'</em></span></button>';
 }
-var GTITLE={"예비고1":"예비고1 · PRE H","고1":"고1","고2":"고2","고등":"고등 정규 (전학년)","중등":"중등"};
+var GTITLE={"예비고1":"예비고1 · PRE H","고1":"고1","고2":"고2","고3":"고3","고등":"고등 정규 (전학년)","중등":"중등"};
 function chipOf(c){for(var i=0;i<GCHIPS.length;i++)if(c.grades.some(function(x){return GCHIPS[i][2].indexOf(x)>=0}))return GCHIPS[i][0];return""}
 function groupsOf(r){
   if(F.g)return[{t:GTITLE[F.g]||F.g,items:r.slice().sort(byRank)}];
@@ -888,7 +915,7 @@ function mainChrome(){
 }
 function headLinks(){
   var n=window.CPS?CPS.count():0;
-  return(REG?'<a href="#/'+REG+'">'+esc(RA)+' 홈</a><a href="'+RP+'list">전체 시간표</a>':'')+'<a href="#/plan" class="hl-plan">내 시간표'+(n?' <b>'+n+'</b>':'')+'</a><a href="#/register">수업 등록</a>';
+  return(REG?'<a href="#/'+REG+'">'+esc(RA)+' 홈</a><a href="'+RP+'list">전체 시간표</a>':'')+'<a href="#/find" class="hl-find">아이엔 수업 찾기</a><a href="#/plan" class="hl-plan">내 시간표'+(n?' <b>'+n+'</b>':'')+'</a><a href="#/register">수업 등록</a>';
 }
 function regStats(area){
   var cs=ALL.filter(function(c){return c.area===area});
@@ -896,20 +923,55 @@ function regStats(area){
     teachers:uniq(cs.map(function(c){return c.teacher})).filter(function(x){return x&&!isTeam(x)}).length,
     pre:cs.filter(function(c){return c.prog==="PRE H"}).length};
 }
+/* 첫 화면(동네 고르기 전) — 제품을 바로 보여 준다: 실제 주간 시간표 · 곧 개강 · 선생님 · 쓰는 법 · 학원 입점 */
+function gxWeek(cs){
+  var it=[];cs.forEach(function(c){c.slots.forEach(function(sl){sl.days.forEach(function(d){it.push({c:c,sl:sl,d:d})})})});
+  if(!it.length)return"";
+  var lo=Math.floor(Math.min.apply(null,it.map(function(x){return x.sl.s}))/60)*60,hi=Math.ceil(Math.max.apply(null,it.map(function(x){return x.sl.e}))/60)*60;
+  var days=DAYS.filter(function(d){return it.some(function(x){return x.d===d})});
+  var H=hi-lo,hours=[];for(var h=lo;h<=hi;h+=60)hours.push(h);
+  var col={};days.forEach(function(d){col[d]=[]});
+  it.forEach(function(x){var lane=col[x.d],k=0;while(lane[k]&&lane[k].some(function(y){return y.sl.s<x.sl.e&&x.sl.s<y.sl.e}))k++;(lane[k]=lane[k]||[]).push(x);x.k=k});
+  return'<div class="gx-week" style="--cols:'+days.length+'"><div class="gx-wk-head"><span></span>'+days.map(function(d){return'<b class="'+(d==="토"||d==="일"?"we":"")+'">'+d+'</b>'}).join("")+'</div>'
+    +'<div class="gx-wk-body"><div class="gx-wk-hours">'+hours.map(function(h){return'<span style="top:'+((h-lo)/H*100)+'%">'+(h/60)+'시</span>'}).join("")+'</div>'
+    +days.map(function(d){var lanes=col[d].length||1;return'<div class="gx-wk-col">'+hours.map(function(h){return'<i style="top:'+((h-lo)/H*100)+'%"></i>'}).join("")
+      +col[d].reduce(function(a,l){return a.concat(l)},[]).map(function(x){var w=100/lanes;
+        return'<a class="gx-blk s'+idx(SUBJ,x.c.subject)+(lanes>1?' thin':'')+'" href="#/'+(x.c.area==="사직"?"sajik":"centum")+'/list?g=예비고1" style="top:'+((x.sl.s-lo)/H*100)+'%;height:'+((x.sl.e-x.sl.s)/H*100)+'%;left:'+(x.k*w)+'%;width:'+w+'%" title="'+esc(x.c.name+" · "+x.sl.start+"–"+x.sl.end+(x.c.teacher?" · "+x.c.teacher:""))+'"><span>'+esc(x.c.name)+'</span><small>'+esc(x.sl.start)+'</small></a>'}).join("")+'</div>'}).join("")
+    +'</div></div>';
+}
 function vGate(){
   var recent=lget(K_REGION,"");
-  return'<div class="mp"><section class="mp-hero gate"><div class="mp-hero-bg"></div><div class="mp-hero-in">'
+  var demoArea="센텀",demo=ALL.filter(function(c){return c.area===demoArea&&c.prog==="PRE H"&&c.slots.length});
+  if(!demo.length){demo=ALL.filter(function(c){return c.slots.length}).slice(0,8);demoArea=demo[0]?demo[0].area:""}
+  var names=uniq(ALL.map(function(c){return c.teacher})).filter(function(n){return n&&!isTeam(n)&&photo(n)}).sort(function(x,y){return idx(SUBJ,(TEACH[x]||{}).s)-idx(SUBJ,(TEACH[y]||{}).s)||x.localeCompare(y,"ko")});
+  var slug=function(area){return area==="사직"?"sajik":"centum"};
+  return'<div class="mp gx">'
+    +'<section class="mp-hero gx-hero"><div class="mp-hero-bg"></div><div class="mp-hero-in gx-hero-in"><div class="gx-copy">'
     +'<div class="mp-eyebrow">부산 센텀 · 사직 학원 시간표</div>'
-    +'<h1 class="mp-h1"><span class="ln">어느 동네 학원을</span><br><span class="accent ln">찾으시나요?</span></h1>'
-    +'<p class="mp-sub">동네를 고르면 그 동네 학원의 수업·요일·시간·선생님이 나옵니다.</p>'
-    +'<div class="gate-cards">'+REGIONS.map(function(g,i){var st=regStats(g.area);
-      return'<a class="gate-card '+(i?'g2':'g1')+'" href="#/'+g.slug+'">'
-        +(recent===g.slug?'<span class="gate-recent">최근</span>':'')
-        +'<span class="gate-name">'+g.area+'</span>'
-        +'<span class="gate-stats"><span><b>'+st.n+'</b>수업</span><span><b>'+st.acads+'</b>학원</span><span><b>'+st.teachers+'</b>선생님</span></span>'
-        +(st.pre?'<span class="gate-sub">예비고1 겨울 PRE H '+st.pre+'개</span>':'')
-        +'<span class="gate-go">'+g.area+' 시간표 보기</span></a>'}).join("")+'</div>'
-    +'</div></section></div>';
+    +'<h1 class="mp-h1 gx-h1"><span class="ln">학원 시간표,</span><br><span class="accent ln">한 장으로 겹쳐 보세요.</span></h1>'
+    +'<p class="mp-sub">요일·시간·선생님을 학원마다 따로 묻지 않아도 됩니다. 동네를 고르고, 학년과 과목을 고르고, 마음에 드는 수업을 내 시간표에 담으면 겹치는 시간이 바로 보입니다.</p>'
+    +'<a class="gx-find" href="#/find"><b>아이엔에게 수업 찾기 맡기기</b><span>지금 성적과 목표를 말하면, 그 차이를 메우는 수업만 골라 드려요</span><i aria-hidden="true">→</i></a>'
+    +'<div class="gx-regions">'+REGIONS.map(function(g){var st=regStats(g.area);
+      return'<a class="gx-reg" href="#/'+g.slug+'">'+(recent===g.slug?'<em>최근</em>':'')+'<b>'+g.area+'</b><span>수업 '+st.n+' · 선생님 '+st.teachers+'</span><i aria-hidden="true">→</i></a>'}).join("")+'</div></div>'
+    +(demo.length?'<figure class="gx-demo"><figcaption><span>'+esc(demoArea)+' · 예비고1 겨울 PRE H</span><b>실제 시간표 · 수업 '+demo.length+'개</b></figcaption>'+gxWeek(demo)
+      +'<div class="gx-legend">'+SUBJ.filter(function(s){return demo.some(function(c){return c.subject===s})}).map(function(s){return'<span class="s'+idx(SUBJ,s)+'">'+s+'</span>'}).join("")+'<a href="#/'+slug(demoArea)+'/list?g=예비고1">이 시간표 열기 →</a></div></figure>':'')
+    +'</div></section>'
+    +'<section class="mp-sec"><div class="mp-sec-in"><div class="mp-sec-h"><h2>학년으로 바로 보기</h2><p>학년을 누르면 그 동네 시간표가 그 학년 수업만 걸러진 채로 열립니다.</p></div>'
+      +'<div class="gx-grades">'+GCHIPS.map(function(g){var inG=function(c){return c.grades.some(function(v){return g[2].indexOf(v)>=0})};
+        var per=REGIONS.map(function(r){return{r:r,n:ALL.filter(function(c){return c.area===r.area&&inG(c)}).length}}).filter(function(x){return x.n});
+        if(!per.length)return"";
+        var subs=uniq(ALL.filter(inG).map(function(c){return c.subject})).sort(function(a,b){return idx(SUBJ,a)-idx(SUBJ,b)});
+        return'<div class="gx-g"><b>'+esc(g[1])+'</b><span class="gx-g-s">'+subs.map(function(s){return'<i class="s'+idx(SUBJ,s)+'">'+esc(s)+'</i>'}).join("")+'</span><span class="gx-g-r">'+per.map(function(x){return'<a href="#/'+x.r.slug+'/list?g='+enc(g[0])+'">'+x.r.area+' <em>'+x.n+'</em></a>'}).join("")+'</span></div>'}).join("")+'</div></div></section>'
+    +(names.length?'<section class="mp-sec soft"><div class="mp-sec-in"><div class="mp-sec-h"><h2>선생님으로 찾기</h2><p>사진을 누르면 그 선생님의 요일별 수업이 나옵니다.</p></div>'
+      +'<div class="gx-faces">'+names.map(function(n){var t=TEACH[n]||{},c=ALL.filter(function(x){return x.teacher===n})[0];
+        return'<a class="gx-face" href="#/'+slug(c.area)+'/t/'+enc(n)+'"><img src="'+esc(t.photo)+'" alt="" loading="lazy"><b>'+esc(n)+'</b><span>'+esc(t.s||c.subject)+' · '+esc(c.area)+'</span></a>'}).join("")+'</div></div></section>':'')
+    +'<section class="mp-sec"><div class="mp-sec-in"><div class="mp-sec-h"><h2>이렇게 씁니다</h2></div><ol class="gx-how">'
+      +'<li><span>1</span><b>동네 고르기</b><p>센텀이나 사직을 고르면 그 동네 학원 수업만 나옵니다.</p></li>'
+      +'<li><span>2</span><b>학년·과목·요일로 좁히기</b><p>예비고1 수학, 화·목 저녁처럼 조건을 겹쳐 걸 수 있습니다.</p></li>'
+      +'<li><span>3</span><b>내 시간표에 담기</b><p>담은 수업끼리 시간이 겹치면 바로 표시됩니다. 이미지로 저장하거나 링크로 보낼 수 있습니다.</p></li></ol></div></section>'
+    +'<section class="gx-acad"><div class="mp-sec-in gx-acad-in"><div><h2>학원이라면, 시간표를 올려 두세요</h2><p>동네 학부모가 요일·시간을 비교할 때 우리 학원 수업이 함께 나옵니다. 입점·등록은 무료이고, 상담용 링크와 QR도 만들어 드립니다.</p></div>'
+      +'<div class="gx-acad-acts"><a class="mp-btn pri" href="#/register">수업 등록하기</a><a class="mp-btn sec" href="mailto:class-pick@naver.com">입점 문의</a></div></div></section>'
+    +'</div>';
 }
 function vMain(){
   var pre=COURSES.filter(function(c){return c.prog==="PRE H"});
@@ -975,6 +1037,15 @@ function render(){
   /* 학원 전용 쇼케이스(#/p/학원id) · 내 시간표(#/plan) · 학원용 공유 도구(#/kit/학원id) — js/showcase.js */
   SHOW=(r.sub==="p"&&!r.reg)?r.arg:"";
   document.body.classList.toggle("is-show",!!SHOW);
+  /* 나에게 맞는 수업 찾기 — js/find.js */
+  if(window.CPF&&r.sub==="find"){
+    if(r.reg){lset("classpick:find:area",RA);return go("#/find")}
+    document.body.classList.remove("is-main");$("#mainchrome").innerHTML="";
+    $("#regtog").innerHTML=regionToggle("hreg");$("#hlinks").innerHTML=headLinks();$("#hsub").textContent="아이엔 · 성적이 오르는 수업 매칭";
+    $("#app").innerHTML=CPF.view();CPF.mount(r);CPF.route("find");if(window.CPS)CPS.leave();
+    $("#foot-data").textContent=(RAW.source||"")+" · "+(RAW.updated||"")+" 반영";
+    return;
+  }
   if(!r.reg&&window.CPS&&(r.sub==="p"||r.sub==="plan"||r.sub==="kit")){
     var out="";try{out=r.sub==="p"?CPS.showcase(r):r.sub==="plan"?CPS.plan(r):CPS.kit(r)}catch(e){out='<div class="wrap"><div class="empty" style="margin-top:20px">화면을 그리는 중 문제가 생겼습니다. 새로고침해 주세요.</div></div>';if(window.console)console.error(e)}
     document.body.classList.remove("is-main");$("#mainchrome").innerHTML="";
@@ -982,6 +1053,7 @@ function render(){
     $("#app").innerHTML=out;CPS.mount(r);
     var k2=r.sub+"/"+r.arg+"/"+(r.p[2]||"")+"/"+(r.p[3]||"");if(k2!==lastKey){if(lastKey!==null)window.scrollTo(0,0);lastKey=k2}
     $("#foot-data").textContent=(RAW.source||"")+" · "+(RAW.updated||"")+" 반영 · 수업 "+ALL.length+"개";
+    if(window.CPF){CPF.ensureFloating();CPF.route(r.sub==="p"?"p":"plan")}
     return;
   }
   try{
@@ -1010,12 +1082,14 @@ function render(){
   var key=r.reg+"/"+r.sub+"/"+r.arg;if(key!==lastKey){if(lastKey!==null)window.scrollTo(0,0);lastKey=key}
   $("#foot-data").textContent=(RAW.source||"")+" · "+(RAW.updated||"")+" 반영 · 수업 "+ALL.length+"개";
   if(window.CPS)CPS.leave();
+  if(window.CPF){CPF.ensureFloating();CPF.route(r.reg?"":r.sub)}
 }
 var toastT;
 function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("on")},2000)}
 
 document.addEventListener("click",function(e){
   var pk=e.target.closest("[data-pick]");if(pk&&window.CPS){e.preventDefault();CPS.toggle(pk.getAttribute("data-pick"));return}
+  var mb=e.target.closest("[data-mon]");if(mb){setMonth(mb.getAttribute("data-mon"));var y=window.scrollY;render();window.scrollTo(0,y);toast(monName(MON)+" 시간표로 봅니다");return}
   var t=e.target.closest("[data-course],[data-act],[data-f],[data-v]");if(!t)return;
   if(t.hasAttribute("data-course")){openCourse(t.getAttribute("data-course"));return}
   if(t.hasAttribute("data-f")){var k=t.getAttribute("data-f"),val=t.getAttribute("data-val");F[k]=F[k]===val?"":val;writeF();
@@ -1044,7 +1118,7 @@ window.CP={esc:esc,card:card,cardsHTML:cardsHTML,acadBadge:acadBadge,normCourse:
   coursesOf:function(acId){return ALL.filter(function(c){return c.acId===acId})},teacher:function(n){return TEACH[n]||null},
   GRADES:["예비고1","고1","고2","고3","고등","중1","중2","중3","중등"],PROGS:PROG_ORDER,SUBJ:["국어","영어","수학","과학","사회"],DAYS:DAYS,rerender:function(){render()},mergeRemote:mergeRemote,refreshRemote:loadRemote,
   /* 쇼케이스·내 시간표(js/showcase.js)용 */
-  all:function(){return ALL},byId:function(id){return BYID[id]},acad:function(id){return ACBY[id]||null},openCourse:openCourse,closeLayer:closeLayer,
+  all:function(){return ALL},any:function(){return ANY},month:function(){return MON},months:function(){return MONTHS},setMonth:function(m){setMonth(m)},inMonth:inMonth,baseTerm:baseTerm,termNote:termNote,monName:monName,CUR_M:CUR_M,byId:function(id){return BYID[id]},acad:function(id){return ACBY[id]||null},openCourse:openCourse,closeLayer:closeLayer,
   schedHTML:schedHTML,startText:startText,soonDiff:soonDiff,tName:tName,isTeam:isTeam,photo:photo,avatar:avatar,fmt:fmt,byRank:byRank,cmp:cmp,
   GCHIPS:GCHIPS,chipOf:chipOf,GTITLE:GTITLE,enc:enc,uniq:uniq,idx:idx,lget:lget,lset:lset,headRefresh:function(){$("#hlinks").innerHTML=headLinks()},refreshList:function(){if($("#res"))renderRes()},
   source:function(){return(RAW.source||"")+" · "+(RAW.updated||"")+" 반영"},MAIL:MAIL};
@@ -1061,6 +1135,5 @@ setTimeout(mountInfoStrip,150);
 setTimeout(loadRemote,0);
 })();
 </script>
-<script src="js/in-pickle.js"></script>
 </body>
 </html>
