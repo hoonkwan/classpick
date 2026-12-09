@@ -37,8 +37,45 @@
     $$('[data-pick="' + id + '"]').forEach(function (b) { b.setAttribute("aria-pressed", on); b.textContent = b.classList.contains("cp-pick") ? (on ? "✓ 내 시간표에 담김" : "+ 내 시간표에 담기") : (on ? "✓ 담김" : "+ 담기"); });
     C().toast(on ? "내 시간표에 담았습니다 · " + count() + "개" : "내 시간표에서 뺐습니다");
     C().headRefresh(); tray();
+    if (C().refreshList) C().refreshList();
     if (curSub === "plan") rerenderPlan();
     if (curSub === "p") { var w = $("#sc-mine"); if (w) w.innerHTML = mineHTML(); }
+  }
+
+  /* 후보 강좌가 현재 내 시간표와 겹치는 시간 슬롯 목록 반환 (다분반 강좌는 어느 한 분반이라도 겹치지 않으면 수강 가능) */
+  function conflictsForSec(c, secIdx, existing) {
+    var cand = itemsOfCourse(c, secIdx);
+    var hits = [], seen = {};
+    cand.forEach(function (a) {
+      existing.forEach(function (b) {
+        if (a.d === b.d && a.s < b.e && b.s < a.e) {
+          var k = a.d + "|" + a.s + "|" + b.t;
+          if (!seen[k]) { seen[k] = 1; hits.push({ day: a.d, time: hm(a.s) + "–" + hm(a.e), withName: b.t }); }
+        }
+      });
+    });
+    return hits;
+  }
+  function conflictsWith(courseId) {
+    var c = C().byId(courseId);
+    if (!c || has(courseId)) return [];
+    var d = planData(), existing = [];
+    d.c.forEach(function (x) {
+      var xc = C().byId(x.id);
+      if (xc) existing = existing.concat(itemsOfCourse(xc, x.sec));
+    });
+    d.b.forEach(function (b) {
+      b.d.split("").forEach(function (day) { existing.push({ d: day, s: toMin(b.s), e: toMin(b.e), t: b.n || "내 일정", bid: b.id }); });
+    });
+    if (!existing.length) return [];
+    if (c.secs.length <= 1) return conflictsForSec(c, -1, existing);
+    var best = null;
+    for (var si = 0; si < c.secs.length; si++) {
+      var h = conflictsForSec(c, si, existing);
+      if (!h.length) return [];
+      if (!best || h.length < best.length) best = h;
+    }
+    return best || [];
   }
 
   /* ───────── 주간 시간 격자 ───────── */
@@ -352,11 +389,38 @@
     } catch (e) { $("#kit-qr").innerHTML = '<div class="empty">QR을 불러오지 못했습니다</div>'; }
   }
 
+  /* ───────── 모바일 하단 고정 내비게이션 독 (≤860px) ───────── */
+  function mobNav() {
+    var nav = $("#cp-mobnav");
+    if (!nav) {
+      nav = document.createElement("nav");
+      nav.id = "cp-mobnav";
+      nav.setAttribute("aria-label", "모바일 메뉴");
+      document.body.appendChild(nav);
+    }
+    var h = (location.hash || "#/").replace(/^#\/?/, "").split("?")[0];
+    var parts = h.split("/");
+    var reg = (parts[0] === "centum" || parts[0] === "sajik") ? parts[0] : (C().lget("classpick:region:v1", "centum") || "centum");
+    var sub = (parts[0] === "centum" || parts[0] === "sajik") ? (parts[1] || "home") : (parts[0] || "gate");
+    var hide = curSub === "p" || sub === "admin";
+    nav.className = hide ? "off" : "";
+    if (hide) return;
+    var n = count();
+    var homeHref = "#/" + reg;
+    var listHref = "#/" + reg + "/list";
+    nav.innerHTML =
+      '<a href="' + homeHref + '"' + (sub === "home" || sub === "gate" ? ' aria-current="page"' : '') + '><b>홈</b></a>'
+      + '<a href="' + listHref + '"' + (sub === "list" ? ' aria-current="page"' : '') + '><b>전체 시간표</b></a>'
+      + '<a href="#/plan"' + (sub === "plan" ? ' aria-current="page"' : '') + '><b>내 시간표' + (n ? ' <i>' + n + '</i>' : '') + '</b></a>'
+      + '<a href="#/register"' + (sub === "register" ? ' aria-current="page"' : '') + '><b>수업 등록</b></a>';
+  }
+
   /* ───────── 떠 있는 「내 시간표」 띠 ───────── */
   function tray() {
     var el = $("#cp-tray"); if (!el) { el = document.createElement("a"); el.id = "cp-tray"; el.href = "#/plan"; document.body.appendChild(el); }
     var n = count(); var on = n > 0 && curSub !== "plan" && curSub !== "kit" && !/^#\/(register|admin)/.test(location.hash);
     el.className = on ? "on" : "";
+    document.body.classList.toggle("has-tray", on);
     if (on) {
       var d = planData(), items = []; d.c.forEach(function (x) { items = items.concat(itemsOfCourse(C().byId(x.id), x.sec)); });
       d.b.forEach(function (b) { b.d.split("").forEach(function (day) { items.push({ d: day, s: toMin(b.s), e: toMin(b.e), bid: b.id }); }); });
@@ -364,6 +428,7 @@
       el.innerHTML = '<span class="n">' + n + '</span><span>내 시간표</span>' + (cf ? '<em class="bad">겹침 ' + cf + '</em>' : '<em>겹침 없음</em>') + '<b>보기 →</b>';
     }
     var c2 = $("#sc-cnt"); if (c2) c2.textContent = n;
+    mobNav();
   }
 
   /* ───────── 화면 붙이기 · 이벤트 ───────── */
@@ -418,5 +483,5 @@
   });
 
   function leave() { curSub = ""; curAc = null; curT = ""; tray(); }
-  window.CPS = { has: has, count: count, toggle: toggle, showcase: showcase, plan: plan, kit: kit, mount: mount, tray: tray, leave: leave };
+  window.CPS = { has: has, count: count, toggle: toggle, conflictsWith: conflictsWith, showcase: showcase, plan: plan, kit: kit, mount: mount, tray: tray, leave: leave };
 })();

@@ -142,11 +142,11 @@
     var box = document.createElement("aside");
     box.id = "cp-promo";
     box.setAttribute("aria-label", "광고");
-    box.style.cssText = "margin:16px auto;max-width:1080px;padding:0 16px";
-    box.innerHTML = '<a href="' + E(p.href) + '" target="_blank" rel="noopener sponsored" style="display:flex;gap:14px;align-items:center;text-decoration:none;padding:14px 18px;border-radius:16px;background:#16233F;color:#fff">'
-      + '<span style="flex:none;font-size:12px;font-weight:800;padding:3px 8px;border-radius:6px;background:#F2B84B;color:#16233F">광고</span>'
-      + '<span style="flex:1;min-width:0"><b style="display:block;font-size:16px">' + E(p.title) + '</b><span style="font-size:14px;opacity:.85">' + E(p.body || "") + "</span></span>"
-      + '<span style="flex:none;font-size:12px;opacity:.7">광고주 ' + E(p.advertiser) + "</span></a>";
+    box.style.cssText = "margin:14px auto;max-width:1180px;padding:0 16px";
+    box.innerHTML = '<a href="' + E(p.href) + '" target="_blank" rel="noopener sponsored" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;text-decoration:none;padding:14px 20px;border-radius:18px;background:linear-gradient(135deg,rgba(12,21,19,.96),rgba(19,34,58,.96));border:1px solid rgba(43,227,184,.28);box-shadow:0 12px 32px rgba(7,12,11,.22);color:#EDF2F0">'
+      + '<span style="flex:none;font-size:11.5px;font-weight:900;padding:4px 9px;border-radius:999px;background:#F5BA46;color:#080E1C;letter-spacing:.03em">광고</span>'
+      + '<span style="flex:1;min-width:200px"><b style="display:block;font-size:15.5px;color:#fff;letter-spacing:-.02em">' + E(p.title) + '</b><span style="font-size:13.5px;color:#B9C9C4">' + E(p.body || "") + "</span></span>"
+      + '<span style="flex:none;display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:#9DB0AB"><span>광고주 ' + E(p.advertiser) + '</span><b style="color:#2BE3B8;font-size:13.5px">보기 ↗</b></span></a>';
     app.insertBefore(box, app.firstChild);
   }
   window.addEventListener("hashchange", function () { setTimeout(injectPromo, 0); });

@@ -564,14 +564,14 @@ function loadRemote(){
 }
 
 /* ───────── 상태 (주소창에 같이 저장 — 링크 공유 가능) ───────── */
-var F={g:"",s:"",a:"",ac:"",sc:"",q:"",v:"list"};
+var F={g:"",s:"",d:"",ok:"",a:"",ac:"",sc:"",q:"",v:"list"};
 function readF(qs){
-  F={g:"",s:"",a:"",ac:"",sc:"",q:"",v:"list"};
+  F={g:"",s:"",d:"",ok:"",a:"",ac:"",sc:"",q:"",v:"list"};
   (qs||"").split("&").forEach(function(kv){if(!kv)return;var i=kv.indexOf("=");var k=kv.slice(0,i),v="";try{v=decodeURIComponent(kv.slice(i+1))}catch(e){}if(k in F)F[k]=v});
   if(F.v!=="days")F.v="list";
 }
 function writeF(){
-  var p=[];["g","s","a","ac","sc","q"].forEach(function(k){if(F[k])p.push(k+"="+enc(F[k]))});if(F.v==="days")p.push("v=days");
+  var p=[];["g","s","d","ok","a","ac","sc","q"].forEach(function(k){if(F[k])p.push(k+"="+enc(F[k]))});if(F.v==="days")p.push("v=days");
   var h=RP+"list"+(p.length?"?"+p.join("&"):"");lastList=h;if(location.hash!==h)history.replaceState(null,"",h);
 }
 function filtered(){
@@ -580,6 +580,8 @@ function filtered(){
   return COURSES.filter(function(c){
     if(gset&&!c.grades.some(function(x){return gset.indexOf(x)>=0}))return false;
     if(F.s&&c.subject!==F.s)return false;
+    if(F.d&&!c.slots.some(function(sl){return sl.days.indexOf(F.d)>=0}))return false;
+    if(F.ok==="1"&&window.CPS&&CPS.conflictsWith&&CPS.conflictsWith(c.id).length)return false;
     if(F.a&&c.area!==F.a)return false;
     if(F.ac&&c.acName!==F.ac)return false;
     if(F.sc&&c.school!==F.sc)return false;
@@ -638,13 +640,15 @@ function card(c){
   var tg=[c.target!==c.name.split(" ")[0]?c.target:"",c.level].filter(Boolean).join(" · ");
   var d=soonDiff(c);
   var showProg=c.prog&&c.name.indexOf(c.prog)<0;
-  return'<article class="card c-'+esc(c.subject)+'">'
+  var confs=(window.CPS&&CPS.conflictsWith&&!CPS.has(c.id))?CPS.conflictsWith(c.id):[];
+  return'<article class="card c-'+esc(c.subject)+(confs.length?' has-conf':'')+'">'
     +(SHOW?'':'<a class="card-acad" href="'+aHref(c)+'">'+acadBadge(c.ac)+'<span class="go">학원 보기</span></a>')
     +(window.CPS?'<button type="button" class="pick" data-pick="'+esc(c.id)+'" aria-pressed="'+CPS.has(c.id)+'" aria-label="내 시간표에 담기">'+(CPS.has(c.id)?'✓ 담김':'+ 담기')+'</button>':'')
     +'<button type="button" class="card-main" data-course="'+esc(c.id)+'">'
     +'<div class="card-sub"><span class="pill p-'+esc(c.subject)+'">'+esc(c.subject)+'</span>'+(showProg?'<span>'+esc(c.prog)+'</span>':'')+'</div>'
     +'<h3>'+esc(c.name)+'</h3>'+(tg?'<div class="tg">'+esc(tg)+'</div>':'')
     +schedHTML(c)
+    +(confs.length?'<div class="card-conf">⚡ 내 시간표와 겹침 · '+esc(confs[0].day+' '+confs[0].time)+' ('+esc(confs[0].withName)+')</div>':'')
     +(c.start?'<div class="start'+(d!=null&&d>=0&&d<=7?' soon':'')+'">'+esc(startText(c))+'</div>':'')
     +'</button>'
     +'<div class="card-foot">'+who+'</div>'
@@ -681,8 +685,12 @@ function chips(key,items){
 function vList(){
   var schools=uniq(COURSES.map(function(c){return c.school})).sort(function(a,b){return a.localeCompare(b,"ko")});
   return seasonHTML()+'<section class="filters" id="filters"><div class="wrap wide">'
-    +'<div class="chips" role="group" aria-label="학년">'+chips("g",GCHIPS.map(function(g){return[g[0],g[1]]}))+'</div>'
-    +'<div class="chips" role="group" aria-label="과목" style="margin-top:8px">'+chips("s",SUBJ.map(function(x){return[x,x]}))+'</div>'
+    +'<div class="chips" role="group" aria-label="학년">'+chips("g",GCHIPS.map(function(g){return[g[0],g[1]]}))+'<span class="vsep"></span>'+chips("s",SUBJ.map(function(x){return[x,x]}))+'</div>'
+    +'<div class="chips day-chips" role="group" aria-label="요일 및 충돌 필터">'
+    +chips("d",DAYS.map(function(d){return[d,d]}))
+    +'<span class="vsep"></span>'
+    +'<button type="button" class="chip ok-chip" data-f="ok" data-val="1" aria-pressed="'+(F.ok==="1")+'">겹치지 않는 수업만</button>'
+    +'</div>'
     +'<div class="fgrid2"><label class="sr" for="fac">학원</label><select id="fac" class="sel" data-f2="ac"><option value="">학원 전체</option>'
     +uniq(ACADS.map(function(a){return a.name})).map(function(n){return'<option'+(F.ac===n?' selected':'')+'>'+esc(n)+'</option>'}).join("")+'</select>'
     +'<label class="sr" for="fsc">학교</label><select id="fsc" class="sel" data-f2="sc"><option value="">학교 전체</option>'
@@ -713,7 +721,7 @@ function groupsOf(r){
 }
 function renderRes(){
   var r=filtered(),el=$("#res");if(!el)return;
-  var any=F.g||F.s||F.a||F.ac||F.sc||F.q;
+  var any=F.g||F.s||F.d||F.ok||F.a||F.ac||F.sc||F.q;
   var body;
   if(F.v==="days")body=daysHTML(r);
   else if(!r.length)body=cardsHTML(r);
@@ -989,6 +997,7 @@ function render(){
     }
   }catch(e){html='<div class="wrap"><div class="empty" style="margin-top:20px">화면을 그리는 중 문제가 생겼습니다. 새로고침해 주세요.</div></div>';if(window.console)console.error(e)}
   document.body.classList.toggle("is-main",isMain);
+  document.body.classList.toggle("is-gate",!r.reg&&!r.sub);
   $("#mainchrome").innerHTML=isMain?mainChrome():"";
   $("#regtog").innerHTML=regionToggle("hreg");
   $("#hlinks").innerHTML=headLinks();
@@ -1017,7 +1026,7 @@ document.addEventListener("click",function(e){
   if(a==="notice"){showNotice(true);return}
   if(a==="jump"){e.preventDefault();var el=document.getElementById("teachers");if(el)el.scrollIntoView({behavior:"smooth"});return}
   if(a==="notice-ok"){lset(K_NOTICE,new Date().toISOString());closeLayer();return}
-  if(a==="reset"){F={g:"",s:"",a:"",ac:"",sc:"",q:"",v:F.v};writeF();render();return}
+  if(a==="reset"){F={g:"",s:"",d:"",ok:"",a:"",ac:"",sc:"",q:"",v:F.v};writeF();render();return}
 });
 document.addEventListener("input",function(e){if(e.target.id==="fq"){F.q=e.target.value;writeF();renderRes()}});
 document.addEventListener("change",function(e){var k=e.target.getAttribute&&e.target.getAttribute("data-f2");if(k){F[k]=e.target.value;writeF();renderRes()}});
@@ -1036,10 +1045,18 @@ window.CP={esc:esc,card:card,cardsHTML:cardsHTML,acadBadge:acadBadge,normCourse:
   /* 쇼케이스·내 시간표(js/showcase.js)용 */
   all:function(){return ALL},byId:function(id){return BYID[id]},acad:function(id){return ACBY[id]||null},openCourse:openCourse,closeLayer:closeLayer,
   schedHTML:schedHTML,startText:startText,soonDiff:soonDiff,tName:tName,isTeam:isTeam,photo:photo,avatar:avatar,fmt:fmt,byRank:byRank,cmp:cmp,
-  GCHIPS:GCHIPS,chipOf:chipOf,GTITLE:GTITLE,enc:enc,uniq:uniq,idx:idx,lget:lget,lset:lset,headRefresh:function(){$("#hlinks").innerHTML=headLinks()},
+  GCHIPS:GCHIPS,chipOf:chipOf,GTITLE:GTITLE,enc:enc,uniq:uniq,idx:idx,lget:lget,lset:lset,headRefresh:function(){$("#hlinks").innerHTML=headLinks()},refreshList:function(){if($("#res"))renderRes()},
   source:function(){return(RAW.source||"")+" · "+(RAW.updated||"")+" 반영"},MAIL:MAIL};
 render();
-setTimeout(function(){var s=route().sub;if(["admin","p","plan","kit"].indexOf(s)<0||route().reg)showNotice(false)},300);
+/* 첫 방문 차단 모달 대신 비차단 안내 띠 (자세히 보기 클릭 시 기존 전문 모달) */
+function mountInfoStrip(){
+  if(lget(K_NOTICE,null)||document.getElementById("cp-infostrip"))return;
+  var st=document.createElement("div");st.id="cp-infostrip";st.className="cp-infostrip";
+  st.innerHTML='<div class="wrap wide"><span>클래스픽은 부산 센텀·사직 학원이 공개한 시간표를 동일 기준(과목→학년→강좌명)으로 정리합니다.</span><span class="is-acts"><button type="button" data-act="notice">이용 안내</button><button type="button" id="cp-is-x" aria-label="안내 닫기">×</button></span></div>';
+  var ft=$("footer.foot");if(ft&&ft.parentNode)ft.parentNode.insertBefore(st,ft);
+  var xb=$("#cp-is-x",st);if(xb)xb.onclick=function(){lset(K_NOTICE,new Date().toISOString());st.remove()};
+}
+setTimeout(mountInfoStrip,150);
 setTimeout(loadRemote,0);
 })();
 </script>

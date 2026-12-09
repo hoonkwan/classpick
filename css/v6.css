@@ -260,3 +260,62 @@ body{background:var(--bg)}
 .rg-more{margin-top:14px;border:1px dashed var(--line2);border-radius:14px;padding:12px 14px;background:var(--surface)}
 .rg-more summary{cursor:pointer;font-size:15px;font-weight:800;color:var(--ink)}
 .rg-more .rg-sub{font-weight:600}
+
+/* ═════════ v6.5 정밀 UX · 디자인 고도화 ═════════ */
+/* 1. 토스트 ↔ 떠 있는 내 시간표 띠 충돌 완전 해결 */
+.toast{bottom:calc(24px + var(--safe-b));z-index:80;background:rgba(9,12,11,.94);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12);box-shadow:0 16px 40px rgba(0,0,0,.3)}
+body.has-tray .toast{bottom:calc(84px + var(--safe-b))}
+
+/* 2. 게이트웨이(#/) 하단 흰색 절단선 제거 → 심리스 다크 오로라 푸터 */
+body.is-gate{background:var(--night)}
+body.is-gate .foot{background:var(--night);border-top:1px solid var(--nline);color:var(--nsub)}
+body.is-gate .foot-links a,body.is-gate .foot-links button{color:#D5E3DF}
+body.is-gate .foot h4,body.is-gate .foot dt{color:#fff}
+body.is-gate .foot dd,body.is-gate .foot p{color:var(--nsub)}
+
+/* 3. 선생님 갤러리 5열 균형(10명 = 2줄 꽉 참) + 스튜디오 배경 톤 통일 */
+#teachers .mp-tgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
+@media (max-width:980px){#teachers .mp-tgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){#teachers .mp-tgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+#teachers .mp-t .ph{position:relative;background:radial-gradient(circle at 50% 25%,#23332F 0%,#0E1715 100%);border:1px solid rgba(255,255,255,.1)}
+#teachers .mp-t .ph::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 55%,rgba(7,12,11,.42) 100%)}
+#teachers .mp-t .ph img{object-position:50% 14%}
+
+/* 4. 실시간 시간 충돌 알림 배지 & 겹치지 않는 수업만 칩 */
+.card.has-conf{border-color:rgba(255,106,69,.42)}
+.card-conf{display:inline-flex;align-items:center;gap:5px;margin-top:8px;padding:5px 10px;border-radius:8px;background:#FFF1ED;border:1px solid #FFD2C5;color:#B83415;font-size:12.5px;font-weight:800;line-height:1.35}
+.day-chips{margin-top:8px}
+.day-chips .chip{padding:6px 11px;font-size:13.5px}
+.chip.ok-chip{border-color:#0F766E;color:#0B5A53;background:#EFF8F6}
+.chip.ok-chip[aria-pressed="true"]{background:#0F766E;border-color:#0F766E;color:#fff}
+
+/* 5. 비차단 이용 안내 띠 */
+.cp-infostrip{background:#0E1816;color:#C8D8D3;border-top:1px solid var(--nline);font-size:13.5px;padding:11px 0}
+.cp-infostrip .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cp-infostrip .is-acts{display:inline-flex;align-items:center;gap:8px;flex:none}
+.cp-infostrip button{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:700;cursor:pointer}
+.cp-infostrip button:hover{background:rgba(255,255,255,.15)}
+
+/* 6. 모바일(≤860px) 하단 고정 내비게이션 독 + 플로팅 바 가림 해결 */
+#cp-mobnav{display:none}
+@media (max-width:860px){
+  #cp-mobnav{
+    position:fixed;left:0;right:0;bottom:0;z-index:60;
+    display:grid;grid-template-columns:repeat(4,1fr);
+    background:rgba(7,12,11,.94);backdrop-filter:saturate(180%) blur(16px);-webkit-backdrop-filter:saturate(180%) blur(16px);
+    border-top:1px solid var(--nline);
+    padding:6px 6px calc(6px + var(--safe-b));
+  }
+  #cp-mobnav.off{display:none}
+  #cp-mobnav a{
+    display:flex;align-items:center;justify-content:center;min-height:42px;
+    border-radius:10px;color:#A7BAB5;font-size:13px;font-weight:700;text-decoration:none;
+    transition:background .15s,color .15s;
+  }
+  #cp-mobnav a[aria-current="page"]{background:rgba(43,227,184,.16);color:var(--mint)}
+  #cp-mobnav a i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:4px;border-radius:99px;background:var(--mint);color:var(--night);font-size:11px;font-weight:900}
+  #cp-tray{bottom:calc(64px + var(--safe-b));font-size:14px;padding:7px 9px 7px 7px}
+  .toast{bottom:calc(68px + var(--safe-b))}
+  body.has-tray .toast{bottom:calc(128px + var(--safe-b))}
+  body:not(.is-show) .foot{padding-bottom:calc(126px + var(--safe-b))}
+}
