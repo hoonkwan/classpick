@@ -398,7 +398,7 @@ img{display:block;max-width:100%}
 .adm-pl span{display:block;font-size:13px;color:var(--sub);word-break:break-all}
 .adm-n{font-size:16px;color:var(--sub)}
 </style>
-<link rel="stylesheet" href="css/v6.css">
+<link rel="stylesheet" href="css/v7.css">
 <link rel="stylesheet" href="css/in-agent.css">
 </head>
 <body>
@@ -915,7 +915,7 @@ function mainChrome(){
 }
 function headLinks(){
   var n=window.CPS?CPS.count():0;
-  return(REG?'<a href="#/'+REG+'">'+esc(RA)+' 홈</a><a href="'+RP+'list">전체 시간표</a>':'')+'<a href="#/find" class="hl-find">아이엔 수업 찾기</a><a href="#/plan" class="hl-plan">내 시간표'+(n?' <b>'+n+'</b>':'')+'</a><a href="#/register">수업 등록</a>';
+  return(REG?'<a href="#/'+REG+'">'+esc(RA)+' 홈</a><a href="'+RP+'list">전체 시간표</a>':'')+'<a href="#/find" class="hl-find">아이엔 수업 찾기</a><a href="explore.html">부산 학원 찾기·동선</a><a href="#/plan" class="hl-plan">내 시간표'+(n?' <b>'+n+'</b>':'')+'</a><a href="#/register">수업 등록</a>';
 }
 function regStats(area){
   var cs=ALL.filter(function(c){return c.area===area});
