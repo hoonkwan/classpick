@@ -94,12 +94,12 @@ button.in-mine:hover i,button.in-mine:focus-visible i{opacity:1}
 .in-orb:focus-visible{outline:3px solid #5986a6;outline-offset:2px}
 .in-hint{pointer-events:auto;position:relative;margin-bottom:34px;max-width:230px;border:1px solid #e8d9c6;background:#fffdf8;color:#745943;border-radius:14px 14px 4px 14px;padding:10px 30px 10px 13px;font:700 13.5px/1.45 Pretendard,"Noto Sans KR",sans-serif;text-align:left;box-shadow:0 8px 22px rgba(121,82,52,.14);cursor:pointer;letter-spacing:-.02em}
 .in-hint i{position:absolute;right:8px;top:7px;font-style:normal;font-size:11px;color:#b39c86;padding:2px 4px}
+@media (max-width:640px){.in-hint{display:none!important}}
 @media (max-width:560px){
   .in-panel{right:0;bottom:0;left:0;width:100vw;height:100%;max-height:100dvh;border-radius:0;border:0}
   .in-inline{border-radius:18px;height:calc(100dvh - 190px);min-height:460px}
   .in-launch{right:12px;bottom:calc(68px + env(safe-area-inset-bottom))}
   body.has-tray .in-launch{bottom:calc(126px + env(safe-area-inset-bottom))}
-  .in-hint{max-width:190px;font-size:12.5px}
   html.in-open body{overflow:hidden}
 }
 @media (prefers-reduced-motion:reduce){.in-typing i{animation:none}.in-log-wrap{scroll-behavior:auto}.in-orb{transition:none}}

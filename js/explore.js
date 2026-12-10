@@ -71,7 +71,16 @@
   }
   function more() {
     var next = rows.slice(shown, shown + PAGE);
-    if (!rows.length) { $("#list").innerHTML = '<li class="xempty">조건에 맞는 학원이 없습니다. 과목이나 권역 조건을 풀어 보세요.</li>'; }
+    if (!rows.length) {
+      $("#list").innerHTML = '<li class="xempty">조건에 맞는 학원이 없습니다. 과목이나 권역 조건을 풀어 보세요. <button type="button" class="xi-bld" id="x-reset">조건 초기화</button></li>';
+      var xr = $("#x-reset");
+      if (xr) xr.onclick = function () {
+        f.zone = ""; f.subj = ""; f.q = ""; f.k1 = true; f.k2 = true; f.fee = false; f.bld = false; f.b = "";
+        $("#f-zone").value = ""; $("#f-q").value = ""; $("#f-kind1").checked = true; $("#f-kind2").checked = true; $("#f-fee").checked = false; $("#f-bld").checked = false;
+        Array.prototype.forEach.call($("#f-subj").children, function (x) { x.setAttribute("aria-pressed", String(x.dataset.s === "")); });
+        apply();
+      };
+    }
     $("#list").insertAdjacentHTML("beforeend", next.map(item).join(""));
     shown += next.length; $("#more").hidden = shown >= rows.length;
     $("#more").textContent = "더 보기 (" + (rows.length - shown).toLocaleString() + "곳 남음)";

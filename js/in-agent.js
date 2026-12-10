@@ -305,9 +305,20 @@
       }
       launcher = document.createElement("div"); launcher.className = "in-launch" + (cfg.theme ? " in-t-" + cfg.theme : "");
       var seen = lget("kyin:in:hint:" + cfg.key, 0);
-      launcher.innerHTML = '<button type="button" class="in-orb" aria-label="' + esc(cfg.title || "아이엔") + '에게 물어보기">' + avatar(58, !seen) + '</button>'
-        + (seen ? '' : '<button type="button" class="in-hint">' + esc(cfg.hint || "성적 올릴 길, 같이 찾아볼까요?") + '<i data-in-hint-x aria-label="닫기">✕</i></button>');
+      launcher.innerHTML = '<button type="button" class="in-orb" aria-label="' + esc(cfg.title || "아이엔") + '에게 물어보기">' + avatar(58, !seen) + '</button>';
       document.body.appendChild(launcher);
+      /* 말풍선은 처음부터 띄우지 않고, 20초 넘게 머문 데스크톱 손님에게 한 번만 보였다가 15초 뒤 접는다 */
+      if (!seen) {
+        setTimeout(function () {
+          if (open || lget("kyin:in:hint:" + cfg.key, 0) || (window.innerWidth && window.innerWidth <= 640)) return;
+          if (!launcher || launcher.querySelector(".in-hint")) return;
+          var hb = document.createElement("button");
+          hb.type = "button"; hb.className = "in-hint";
+          hb.innerHTML = esc(cfg.hint || "성적 올릴 길, 같이 찾아볼까요?") + '<i data-in-hint-x aria-label="닫기">✕</i>';
+          launcher.appendChild(hb);
+          setTimeout(function () { if (!open && hb && hb.parentNode) hb.remove(); }, 15000);
+        }, 20000);
+      }
       launcher.addEventListener("click", function (e) {
         if (e.target.closest("[data-in-hint-x]")) { e.stopPropagation(); lset("kyin:in:hint:" + cfg.key, 1); var h = launcher.querySelector(".in-hint"); if (h) h.remove(); return; }
         api.open();
