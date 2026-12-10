@@ -410,8 +410,9 @@
     var listHref = "#/" + reg + "/list";
     nav.innerHTML =
       '<a href="' + homeHref + '"' + (sub === "home" || sub === "gate" ? ' aria-current="page"' : '') + '><b>홈</b></a>'
-      + '<a href="' + listHref + '"' + (sub === "list" ? ' aria-current="page"' : '') + '><b>전체 시간표</b></a>'
-      + '<a href="#/find"' + (sub === "find" ? ' aria-current="page"' : '') + '><b>수업 찾기</b></a>'
+      + '<a href="' + listHref + '"' + (sub === "list" ? ' aria-current="page"' : '') + '><b>시간표</b></a>'
+      + '<a href="#/find"' + (sub === "find" ? ' aria-current="page"' : '') + '><b>아이엔</b></a>'
+      + '<a href="explore.html"><b>학원찾기</b></a>'
       + '<a href="#/plan"' + (sub === "plan" ? ' aria-current="page"' : '') + '><b>내 시간표' + (n ? ' <i>' + n + '</i>' : '') + '</b></a>'
       ;
   }

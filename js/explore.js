@@ -102,13 +102,14 @@
     r.items.forEach(function (x, i) {
       if (i === 0 && r.from) h += '<li class="rt-leg">출발 · ' + esc(r.from) + '<a href="' + kakao(r.from, x.addr || x.n) + '" target="_blank" rel="noopener">길찾기</a></li>';
       if (i > 0) { var p = r.items[i - 1], l = leg(p, x); h += '<li class="rt-leg">' + l[0] + esc(l[1]) + '<a href="' + kakao(p.addr || p.n, x.addr || x.n) + '" target="_blank" rel="noopener">길찾기</a></li>'; }
-      h += '<li class="rt"><div class="rt-b"><i>' + (i + 1) + "</i><span><b>" + esc(x.n) + "</b><small>" + esc([x.gu, x.z].filter(Boolean).join(" · ")) + "</small><small>" + esc(x.addr || "") + '</small></span><span class="ctl"><button type="button" data-up="' + i + '" aria-label="위로">↑</button><button type="button" data-rm="' + i + '" aria-label="빼기">×</button></span></div></li>';
+      h += '<li class="rt"><div class="rt-b"><i>' + (i + 1) + "</i><span><b>" + esc(x.n) + "</b><small>" + esc([x.gu, x.z].filter(Boolean).join(" · ")) + "</small><small>" + esc(x.addr || "") + '</small></span><span class="ctl"><button type="button" data-up="' + i + '" aria-label="위로"' + (i === 0 ? " disabled" : "") + '>↑</button><button type="button" data-dn="' + i + '" aria-label="아래로"' + (i === r.items.length - 1 ? " disabled" : "") + '>↓</button><button type="button" data-rm="' + i + '" aria-label="빼기">×</button></span></div></li>';
     });
     $("#route-list").innerHTML = h;
   }
   $("#route-list").addEventListener("click", function (e) {
-    var r = rget(), u = e.target.closest("[data-up]"), m = e.target.closest("[data-rm]");
+    var r = rget(), u = e.target.closest("[data-up]"), d = e.target.closest("[data-dn]"), m = e.target.closest("[data-rm]");
     if (u) { var i = +u.dataset.up; if (i > 0) { var t = r.items[i - 1]; r.items[i - 1] = r.items[i]; r.items[i] = t; } }
+    else if (d) { var j = +d.dataset.dn; if (j < r.items.length - 1) { var t2 = r.items[j + 1]; r.items[j + 1] = r.items[j]; r.items[j] = t2; } }
     else if (m) r.items.splice(+m.dataset.rm, 1); else return;
     rset(r); route(); apply();
   });

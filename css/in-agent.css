@@ -57,7 +57,7 @@ button.in-mine:hover i,button.in-mine:focus-visible i{opacity:1}
 .in-input{flex:none;display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--in-line);background:#fbfaf6}
 .in-input input{flex:1;min-width:0;height:46px;border:1px solid #dce6ed;border-radius:14px;padding:0 14px;font:inherit;font-size:15px;color:#2f4b5f;background:#fff;outline:none}
 .in-input input:focus{border-color:#7598b3;box-shadow:0 0 0 3px rgba(134,161,181,.18)}
-.in-input button{width:46px;height:46px;border:0;border-radius:14px;background:var(--in-navy);color:#fff;font-size:20px;font-weight:900}
+.in-input button{flex:none;width:46px;height:46px;padding:0;display:grid;place-items:center;text-align:center;line-height:1;border:0;border-radius:14px;background:var(--in-navy);color:#fff;font-size:20px;font-weight:900}
 .in-priv{flex:none;margin:0;padding:0 14px 9px;background:#fbfaf6;font-size:11px;color:#98a5ad}
 
 /* 추천 카드 (사이트가 html 을 넘긴다) */
@@ -97,7 +97,8 @@ button.in-mine:hover i,button.in-mine:focus-visible i{opacity:1}
 @media (max-width:560px){
   .in-panel{right:0;bottom:0;left:0;width:100vw;height:100%;max-height:100dvh;border-radius:0;border:0}
   .in-inline{border-radius:18px;height:calc(100dvh - 190px);min-height:460px}
-  .in-launch{right:12px;bottom:calc(76px + env(safe-area-inset-bottom))}
+  .in-launch{right:12px;bottom:calc(68px + env(safe-area-inset-bottom))}
+  body.has-tray .in-launch{bottom:calc(126px + env(safe-area-inset-bottom))}
   .in-hint{max-width:190px;font-size:12.5px}
   html.in-open body{overflow:hidden}
 }
