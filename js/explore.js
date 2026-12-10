@@ -15,6 +15,7 @@
   function rget() { try { return JSON.parse(localStorage.getItem(RK)) || { from: "", items: [] }; } catch (e) { return { from: "", items: [] }; } }
   function rset(v) { try { localStorage.setItem(RK, JSON.stringify(v)); } catch (e) {} }
   function won(v) { return v == null ? "" : v >= 10000 ? (Math.round(v / 1000) / 10).toString().replace(/\.0$/, "") + "만" : v.toLocaleString(); }
+  var LOWFEE = 50000;   // 교육청 신고액이 이보다 낮으면 월 학원비가 아니라 회당·단기 특강 금액일 가능성이 높다
   function feeOf(a) { var r = a[f.grade]; return r && r[0] != null ? r : null; }
   function load(gu) {
     if (CACHE[gu]) return Promise.resolve(CACHE[gu]);
@@ -40,7 +41,7 @@
       return true;
     });
     var by = {
-      fee: function (a, b) { var x = feeOf(a), y = feeOf(b); return (x ? x[0] : 1e12) - (y ? y[0] : 1e12); },
+      fee: function (a, b) { var x = feeOf(a), y = feeOf(b), lo = function (v) { return !v ? 1e12 : v[0] < LOWFEE ? 5e11 + v[0] : v[0]; }; return lo(x) - lo(y); },   // 5만원 미만 신고액(회당·특강일 수 있음)은 뒤로
       feed: function (a, b) { var x = feeOf(a), y = feeOf(b); return (y ? y[1] : -1) - (x ? x[1] : -1); },
       cap: function (a, b) { return (b.cap || 0) - (a.cap || 0); },
       est: function (a, b) { return (b.est || "").localeCompare(a.est || ""); },
@@ -63,7 +64,7 @@
       + '<p class="xi-m">' + [a.z, a.d, a.est ? a.est.slice(0, 4) + "년 설립" : ""].filter(Boolean).map(esc).join(" · ") + "</p>"
       + (tags.length ? '<div class="xi-tags">' + tags.map(function (t) { return "<span>" + esc(t) + "</span>"; }).join("") + "</div>" : "")
       + '<p class="xi-addr">' + esc(a.addr || "주소 미신고") + (a.bn && !f.b ? '<button type="button" class="xi-bld" data-b="' + esc(a.b) + '">같은 건물 학원 ' + a.bn + "곳</button>" : "") + "</p></div>"
-      + '<div class="xi-fee">' + (fe ? "<small>" + { h: "고등", m: "중등", e: "초등" }[f.grade] + " 월 학원비</small><b>" + won(fe[0]) + (fe[1] && fe[1] !== fe[0] ? "~" + won(fe[1]) : "") + "원</b>" : '<span class="none">' + { h: "고등", m: "중등", e: "초등" }[f.grade] + " 학원비 미신고</span>") + (a.cap ? '<small class="cap">정원 ' + a.cap + "명</small>" : "") + "</div>"
+      + '<div class="xi-fee">' + (fe ? "<small>" + { h: "고등", m: "중등", e: "초등" }[f.grade] + " 월 학원비</small><b>" + won(fe[0]) + (fe[1] && fe[1] !== fe[0] ? "~" + won(fe[1]) : "") + "원</b>" + (fe[0] < LOWFEE ? '<em class="xi-low" title="교육청 신고액이 5만원 미만이라 회당·단기 특강 금액일 수 있습니다">확인 필요</em>' : "") : '<span class="none">' + { h: "고등", m: "중등", e: "초등" }[f.grade] + " 학원비 미신고</span>") + (a.cap ? '<small class="cap">정원 ' + a.cap + "명</small>" : "") + "</div>"
       + '<div class="xi-act"><button type="button" class="add" data-add="' + esc(a.id) + '" aria-pressed="' + inR + '">' + (inR ? "동선에 담김" : "동선에 담기") + "</button>"
       + (a.tel ? '<a href="tel:' + esc(a.tel.replace(/[^0-9]/g, "")) + '">' + esc(a.tel) + "</a>" : "")
       + '<a href="https://map.kakao.com/?q=' + q + '" target="_blank" rel="noopener">지도</a></div>'
