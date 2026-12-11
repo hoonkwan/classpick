@@ -276,10 +276,10 @@
 
   function config() {
     return {
-      key: "classpick", title: "아이엔", sub: "클래스픽 · 성적이 오르는 수업 매칭",
+      key: "classpick", title: "아이엔", sub: "클래스픽 · 목표에 맞는 수업 찾기",
       hint: "몇 등급 올리고 싶어요? 맞는 수업 골라 드릴게요",
-      principle: "아이엔 원칙 — 성적이 오르는 수업만 골라요",
-      greet: function () { return "안녕하세요, 저는 <b>아이엔</b>이에요. 점수를 올려 줄 수업을 대신 찾아 드릴게요. 버튼만 눌러도 되고, <b>“고1 수학 3등급인데 2등급 가고 싶어요”</b>처럼 한 번에 써도 알아들어요."; },
+      principle: "지금 성적이랑 목표를 보고 수업을 골라요",
+      greet: function () { return "안녕하세요, 저는 <b>아이엔</b>이에요. 목표에 맞는 수업을 대신 찾아 드릴게요. 버튼만 눌러도 되고, <b>“고1 수학 3등급인데 2등급 가고 싶어요”</b>처럼 한 번에 써도 알아들어요."; },
       recall: function (P) { var t = S(P); return "<b>" + E([gradeWord(P.g, P.m), P.subj, t.cur ? grLabel(t.cur, P) + (t.tgt && t.tgt < t.cur ? " → " + grLabel(t.tgt, P) : "") : "", P.m ? C().monName(+P.m) + "부터" : "", P.area].filter(Boolean).join(" · ")) + "</b>"; },
       inputHint: "직접 써도 돼요 (예: 해운대고 2학년, 주말만)",
       doneHint: "더 궁금한 걸 써 주세요 (예: 영어도 봐 줘, 토요일 빼고)",

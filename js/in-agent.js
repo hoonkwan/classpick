@@ -263,7 +263,7 @@
       return '<div class="in-head">' + avatar(44, true) + '<div class="in-head-t"><b>' + esc(cfg.title || "아이엔") + '</b><span>' + esc(cfg.sub || "") + '</span></div>'
         + '<button type="button" class="in-icon" data-in-act="restart" title="처음부터">↺</button>'
         + (inline ? '' : '<button type="button" class="in-icon" data-in-close title="닫기" aria-label="아이엔 닫기">✕</button>') + '</div>'
-        + '<div class="in-log-wrap"><div class="in-principle">' + esc(cfg.principle || "아이엔은 성적이 오르는 길만 골라 드려요") + '</div><div class="in-log" role="log" aria-live="polite"></div><div class="in-dock"></div></div>'
+        + '<div class="in-log-wrap"><div class="in-principle">' + esc(cfg.principle || "지금 성적이랑 목표를 보고 골라 드려요") + '</div><div class="in-log" role="log" aria-live="polite"></div><div class="in-dock"></div></div>'
         + '<form class="in-input" autocomplete="off"><input type="text" aria-label="아이엔에게 직접 쓰기" placeholder="직접 써도 돼요"><button type="submit" aria-label="보내기">↑</button></form>'
         + '<p class="in-priv">답은 이 기기에만 저장돼요.</p>';
     }

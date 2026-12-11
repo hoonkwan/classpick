@@ -318,7 +318,7 @@ img{display:block;max-width:100%}
 .gate-stats b{display:block;font-size:28px;color:var(--ink);font-weight:800;letter-spacing:-.04em;line-height:1.1;font-variant-numeric:tabular-nums}
 .gate-sub{font-size:15px;color:var(--ink2);font-weight:600}
 .gate-go{display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:700;color:var(--ink);margin-top:4px;padding-top:14px;border-top:1px solid var(--line)}
-.gate-go::after{content:"→";color:var(--brand);font-size:18px}
+.gate-go::after{content:"";color:var(--brand);font-size:18px}
 .gate-recent{position:absolute;top:24px;right:24px;font-size:13px;font-weight:700;color:var(--brand-ink);background:var(--brand-t);border-radius:999px;padding:3px 11px}
 
 /* ═════════ 등록 · 관리자 ═════════ */
@@ -429,7 +429,7 @@ img{display:block;max-width:100%}
   <h4>서비스 운영 정보</h4>
   <dl>
     <dt>서비스명</dt><dd>클래스픽 (classpick.vercel.app)</dd>
-    <dt>운영</dt><dd>클래스픽 운영팀</dd>
+    <dt>운영</dt><dd>교육인 (대표 윤훈관)</dd>
     <dt>지역</dt><dd>부산 센텀 · 사직</dd>
     <dt>문의·정정</dt><dd><a class="u" href="mailto:class-pick@naver.com">class-pick@naver.com</a></dd>
     <dt>정정·삭제</dt><dd>요청을 확인하는 대로 이유를 묻지 않고 고치거나 내려요</dd>
@@ -437,7 +437,7 @@ img{display:block;max-width:100%}
     <dt>데이터</dt><dd id="foot-data">-</dd>
   </dl>
   <p>클래스픽은 학원이 공개·제공한 강좌 정보를 정리해 보여 주는 정보 서비스입니다. 가격·후기·추천은 다루지 않으며, 모든 학원·강좌에 같은 정렬 기준(과목 → 학년 → 강좌명)을 적용합니다. 시간·요일·강사는 바뀔 수 있으니 등록 전 학원에 확인해 주세요.</p>
-  <p style="margin-top:8px">© 2026 클래스픽 운영팀</p>
+  <p style="margin-top:8px">© 2026 교육인</p>
 </div></footer>
 
 <div id="layer"></div>
@@ -951,21 +951,21 @@ function vGate(){
   return'<div class="mp gx">'
     /* 들어오자마자 아이엔 — 위 절반은 대화로 수업 찾기, 아래는 기존 시간표 */
     +'<section class="mp-hero in-top" aria-label="아이엔과 수업 찾기"><div class="mp-hero-bg"></div><div class="in-top-in">'
-    +'<div class="in-top-copy"><div class="mp-eyebrow">클래스픽 아이엔</div>'
-    +'<h1 class="in-top-h1">우리 아이에게 맞는 수업,<br><span>아이엔이 먼저 물어볼게요.</span></h1>'
-    +'<p class="in-top-sub">학년, 과목, 지금 성적과 목표만 답하면 센텀·사직 '+nAc+'개 학원의 수업 '+ALL.length+'개 중에서 성적을 올릴 수업을 골라 드려요. 버튼만 눌러도 되고, 한 문장으로 써도 돼요.</p>'
+    +'<div class="in-top-copy">'
+    +'<h1 class="in-top-h1">우리 아이한테 맞는 수업,<br>아이엔한테 물어보세요</h1>'
+    +'<p class="in-top-sub">학년, 과목, 지금 성적과 목표만 답하면 센텀·사직 '+nAc+'개 학원의 수업 '+ALL.length+'개 중에서 목표에 맞는 수업을 골라 드려요. 버튼만 눌러도 되고, 한 문장으로 써도 돼요.</p>'
     +'<button type="button" class="in-top-skip" onclick="document.getElementById(\'tt\').scrollIntoView({behavior:\'smooth\'})">시간표부터 볼게요 ↓</button></div>'
     +'<div class="in-top-chat" id="in-top-here"></div></div></section>'
     +'<section class="mp-hero gx-hero" id="tt"><div class="mp-hero-bg"></div><div class="mp-hero-in gx-hero-in"><div class="gx-copy">'
-    +'<div class="mp-eyebrow">부산 센텀 · 사직 학원 시간표</div>'
-    +'<h1 class="mp-h1 gx-h1"><span class="ln">다니는 학원 시간표,</span><br><span class="accent ln">겹치는지 바로 보여요</span></h1>'
+    +''
+    +'<h1 class="mp-h1 gx-h1"><span class="ln">다니는 학원 시간표,</span><br><span class="ln">겹치는지 바로 보여요</span></h1>'
     +'<p class="mp-sub">학원마다 전화해서 요일, 시간, 선생님을 물어볼 필요 없어요. 동네, 학년, 과목을 고르고 듣고 싶은 수업을 담으면 시간이 겹치는지 바로 보여요.</p>'
     +'<div class="gx-regions">'+REGIONS.map(function(g){var st=regStats(g.area);
-      return'<a class="gx-reg" href="#/'+g.slug+'">'+(recent===g.slug?'<em>최근</em>':'')+'<b>'+g.area+'</b><span>수업 '+st.n+' · 선생님 '+st.teachers+'</span><i aria-hidden="true">→</i></a>'}).join("")+'</div></div>'
+      return'<a class="gx-reg" href="#/'+g.slug+'">'+(recent===g.slug?'<em>최근</em>':'')+'<b>'+g.area+'</b><span>수업 '+st.n+' · 선생님 '+st.teachers+'</span></a>'}).join("")+'</div></div>'
     +(demo.length?'<figure class="gx-demo"><figcaption><span>'+esc(demoArea)+' · 예비고1 겨울 PRE H</span><b>실제 시간표 · 수업 '+demo.length+'개</b></figcaption>'+gxWeek(demo)
-      +'<div class="gx-legend">'+SUBJ.filter(function(s){return demo.some(function(c){return c.subject===s})}).map(function(s){return'<span class="s'+idx(SUBJ,s)+'">'+s+'</span>'}).join("")+'<a href="#/'+slug(demoArea)+'/list?g=예비고1">이 시간표 열기 →</a></div></figure>':'')
+      +'<div class="gx-legend">'+SUBJ.filter(function(s){return demo.some(function(c){return c.subject===s})}).map(function(s){return'<span class="s'+idx(SUBJ,s)+'">'+s+'</span>'}).join("")+'<a href="#/'+slug(demoArea)+'/list?g=예비고1">이 시간표 열기</a></div></figure>':'')
     +'</div></section>'
-    +'<section class="mp-sec"><div class="mp-sec-in"><div class="mp-sec-h"><h2>학년으로 바로 보기</h2><p>학년을 누르면 그 동네 시간표가 그 학년 수업만 걸러진 채로 열립니다.</p></div>'
+    +'<section class="mp-sec"><div class="mp-sec-in"><div class="mp-sec-h"><h2>학년으로 바로 보기</h2><p>학년을 누르면 그 동네 시간표에서 그 학년 수업만 보여요.</p></div>'
       +'<div class="gx-grades">'+GCHIPS.map(function(g){var inG=function(c){return c.grades.some(function(v){return g[2].indexOf(v)>=0})};
         var per=REGIONS.map(function(r){return{r:r,n:ALL.filter(function(c){return c.area===r.area&&inG(c)}).length}}).filter(function(x){return x.n});
         if(!per.length)return"";
@@ -974,10 +974,10 @@ function vGate(){
     +(names.length?'<section class="mp-sec soft"><div class="mp-sec-in"><div class="mp-sec-h"><h2>선생님으로 찾기</h2><p>사진을 누르면 그 선생님의 요일별 수업이 나옵니다.</p></div>'
       +'<div class="gx-faces">'+names.map(function(n){var t=TEACH[n]||{},c=ALL.filter(function(x){return x.teacher===n})[0];
         return'<a class="gx-face" href="#/'+slug(c.area)+'/t/'+enc(n)+'"><img src="'+esc(t.photo)+'" alt="" loading="lazy"><b>'+esc(n)+'</b><span>'+esc(t.s||c.subject)+' · '+esc(c.area)+'</span></a>'}).join("")+'</div></div></section>':'')
-    +'<section class="mp-sec"><div class="mp-sec-in"><div class="mp-sec-h"><h2>이렇게 씁니다</h2></div><ol class="gx-how">'
-      +'<li><span>1</span><b>동네 고르기</b><p>센텀이나 사직을 고르면 그 동네 학원 수업만 나옵니다.</p></li>'
-      +'<li><span>2</span><b>학년·과목·요일로 좁히기</b><p>예비고1 수학, 화·목 저녁처럼 조건을 겹쳐 걸 수 있습니다.</p></li>'
-      +'<li><span>3</span><b>내 시간표에 담기</b><p>담은 수업끼리 시간이 겹치면 바로 표시됩니다. 이미지로 저장하거나 링크로 보낼 수 있습니다.</p></li></ol></div></section>'
+    +'<section class="mp-sec"><div class="mp-sec-in"><div class="mp-sec-h"><h2>이렇게 써요</h2></div><ol class="gx-how">'
+      +'<li><span>1</span><b>동네 고르기</b><p>센텀이나 사직을 고르면 그 동네 학원 수업만 나와요.</p></li>'
+      +'<li><span>2</span><b>학년·과목·요일로 좁히기</b><p>예비고1 수학, 화·목 저녁처럼 여러 조건을 같이 걸 수 있어요.</p></li>'
+      +'<li><span>3</span><b>내 시간표에 담기</b><p>담은 수업끼리 시간이 겹치면 바로 표시돼요. 이미지로 저장하거나 링크로 보낼 수도 있어요.</p></li></ol></div></section>'
     +'<section class="gx-acad"><div class="mp-sec-in gx-acad-in"><div><h2>학원이라면, 시간표를 올려 두세요</h2><p>동네 학부모가 요일·시간을 비교할 때 우리 학원 수업이 함께 나옵니다. 입점·등록은 무료이고, 상담용 링크와 QR도 만들어 드립니다.</p></div>'
       +'<div class="gx-acad-acts"><a class="mp-btn pri" href="#/register">수업 등록하기</a><a class="mp-btn sec" href="mailto:class-pick@naver.com">입점 문의</a></div></div></section>'
     +'</div>';
@@ -997,25 +997,25 @@ function vMain(){
       +'<h3>예비고1 '+x[1]+' — 수업 '+cs.length+'개</h3>'
       +'<p>'+esc(areas)+(f?' · '+f+' 첫 개강':'')+'</p>'
       +(ts.length?'<div class="faces">'+ts.map(function(n){var p=photo(n);return'<span title="'+esc(n)+'">'+(p?'<img src="'+esc(p)+'" alt="'+esc(n)+'">':'')+'</span>'}).join("")+'</div>':'')
-      +'<span class="go">요일·시간 보기 →</span></a>';
+      +'<span class="go">요일·시간 보기</span></a>';
   }).join("");
   var schools=uniq(COURSES.filter(function(c){return c.prog==="학교 내신"}).map(function(c){return c.school})).sort(function(a,b){return a.localeCompare(b,"ko")});
   return'<div class="mp">'
     +'<section class="mp-hero"><div class="mp-hero-bg"></div><div class="mp-hero-in">'
     +'<div class="mp-eyebrow">예비고1 겨울 PRE H'+(fs?' · '+fs+' 첫 개강':'')+'</div>'
-    +'<h1 class="mp-h1"><span class="ln">'+esc(RA)+' 학원 시간표</span><br><span class="accent ln">여기서 같이 보세요</span></h1>'
+    +'<h1 class="mp-h1"><span class="ln">'+esc(RA)+' 학원 시간표</span><br><span class="ln">여기서 같이 보세요</span></h1>'
     +'<p class="mp-sub">학년과 과목을 고르면 요일·시간·선생님이 바로 보입니다. 지금은 '+esc(ACADS.map(function(a){return a.full}).join(", "))+' '+(TODAY.getMonth()+1)+'월 시간표를 싣고 있습니다.</p>'
     +'<div class="mp-actions"><a class="mp-btn pri" href="'+RP+'list">전체 시간표 보기</a><a class="mp-btn sec" href="'+listHref({g:"예비고1"})+'">예비고1 PRE H 보기</a></div>'
     +'<div class="mp-quick">'+GCHIPS.map(function(g){return'<a href="'+listHref({g:g[0]})+'">'+esc(g[1])+'<small>'+gcount(g[0])+'</small></a>'}).join("")+'</div>'
     +(trio?'<div class="mp-trio">'+trio+'</div>':'')
     +'<div class="mp-stats"><div><b>'+uniq(ACADS.map(function(a){return a.name})).length+'</b><span>입점 학원</span></div><div><b>'+COURSES.length+'</b><span>등록 수업</span></div><div><b>'+ACADS.length+'</b><span>캠퍼스</span></div><div><b>'+names.length+'</b><span>선생님</span></div></div>'
     +'</div></section>'
-    +'<section class="mp-sec soft" id="teachers"><div class="mp-sec-in"><div class="mp-sec-h"><div class="mp-eb">Teachers</div><h2>'+esc(RA)+' 선생님</h2><p>사진을 누르면 소개와 요일별 수업이 나옵니다. 과목 순, 같은 과목은 가나다 순.</p></div>'
+    +'<section class="mp-sec soft" id="teachers"><div class="mp-sec-in"><div class="mp-sec-h"><h2>'+esc(RA)+' 선생님</h2><p>사진을 누르면 소개와 요일별 수업이 나옵니다. 과목 순, 같은 과목은 가나다 순.</p></div>'
     +'<div class="mp-tgrid">'+names.map(function(n){var t=TEACH[n]||{};var k=COURSES.filter(function(c){return c.teacher===n}).length;
       return'<a class="mp-t" href="'+RP+'t/'+enc(n)+'"><div class="ph">'+(t.photo?'<img src="'+esc(t.photo)+'" alt="'+esc(n)+' 선생님" loading="lazy">':'')+'</div><b>'+esc(n)+'</b><span>'+esc(t.s||"")+' · 수업 '+k+'개</span></a>'}).join("")+'</div></div></section>'
-    +'<section class="mp-sec"><div class="mp-sec-in"><div class="mp-sec-h"><div class="mp-eb">By School</div><h2>'+esc(RA)+' 학교별 내신반</h2></div>'
+    +'<section class="mp-sec"><div class="mp-sec-in"><div class="mp-sec-h"><h2>'+esc(RA)+' 학교별 내신반</h2></div>'
     +'<div class="mp-schools">'+schools.map(function(sc){var cs=COURSES.filter(function(c){return c.school===sc&&c.prog==="학교 내신"});return'<a class="mp-school" href="'+listHref({sc:sc})+'"><b>'+esc(sc)+'</b><span>'+cs.length+'개 · '+esc(uniq(cs.map(function(c){return c.subject})).sort(function(a,b){return idx(SUBJ,a)-idx(SUBJ,b)}).join(" "))+'</span></a>'}).join("")+'</div></div></section>'
-    +'<section class="mp-sec soft"><div class="mp-sec-in"><div class="mp-sec-h"><div class="mp-eb">Academies</div><h2>'+esc(RA)+' 입점 학원</h2><p>다른 학원도 입점을 검토하고 있습니다.</p></div>'
+    +'<section class="mp-sec soft"><div class="mp-sec-in"><div class="mp-sec-h"><h2>'+esc(RA)+' 입점 학원</h2><p>다른 학원도 입점을 검토하고 있습니다.</p></div>'
     +'<div class="mp-acads">'+ACADS.map(function(a){return'<a class="mp-acad" href="'+RP+'a/'+enc(a.id)+'">'+acadBadge(a)+'<span class="n">수업 '+COURSES.filter(function(c){return c.acId===a.id}).length+'개</span></a>'}).join("")+'</div>'
     +'<div class="mp-more"><a class="mp-btn pri" href="'+RP+'list">전체 시간표 보기</a></div></div></section>'
     +'</div>';
@@ -1050,7 +1050,7 @@ function render(){
   if(window.CPF&&r.sub==="find"){
     if(r.reg){lset("classpick:find:area",RA);return go("#/find")}
     document.body.classList.remove("is-main");$("#mainchrome").innerHTML="";
-    $("#regtog").innerHTML=regionToggle("hreg");$("#hlinks").innerHTML=headLinks();$("#hsub").textContent="아이엔 · 성적이 오르는 수업 매칭";
+    $("#regtog").innerHTML=regionToggle("hreg");$("#hlinks").innerHTML=headLinks();$("#hsub").textContent="아이엔 · 목표에 맞는 수업 찾기";
     $("#app").innerHTML=CPF.view();CPF.mount(r);CPF.route("find");if(window.CPS)CPS.leave();
     $("#foot-data").textContent=(RAW.source||"")+" · "+(RAW.updated||"")+" 반영";
     return;
