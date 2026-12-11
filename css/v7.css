@@ -435,7 +435,7 @@ body.is-gate .foot dd,body.is-gate .foot p{color:#5F6A66}
 .in-top-skip:hover{color:var(--ntext);border-color:var(--mint)}
 .in-top-chat .in-inline{height:clamp(440px,56vh,620px);min-height:0;max-width:none;margin:0;box-shadow:0 16px 40px -16px rgba(18,21,20,.16),0 0 0 1px rgba(18,21,20,.08)}
 @media(max-width:980px){
-  .in-top-in{grid-template-columns:1fr;gap:18px;padding:18px 16px 28px;min-height:0}
+  .in-top-in{grid-template-columns:minmax(0,1fr);gap:18px;padding:18px 16px 28px;min-height:0}
   .in-top-sub{font-size:15.5px;margin-top:10px}
   .in-top-skip{display:none}
   .in-top-chat .in-inline{height:clamp(420px,64vh,600px)}
@@ -458,3 +458,13 @@ body.is-gate .foot dd,body.is-gate .foot p{color:#5F6A66}
 .hreg a[aria-pressed="true"]{background:#121514!important;color:#fff!important}
 .hl-plan b,.sc-mine-btn b{background:#0F766E!important;color:#fff!important}
 body{background:#fff}
+
+/* 2026-12-11 모바일 다듬기: 아이엔 대화창이 오른쪽으로 잘리던 것, 입력칸 확대 방지(iOS 16px), 작은 링크 누르기 쉽게 */
+.in-top-copy,.in-top-chat{min-width:0}
+.in-top-chat .in-inline{width:100%}
+@media(max-width:620px){
+  input,select,textarea{font-size:16px!important}
+  .foot-links a,.foot-links button{display:inline-flex;align-items:center;min-height:40px}
+  .in-top-h1{word-break:keep-all}
+}
+@media(max-width:620px){.in-priv{font-size:12px}}
