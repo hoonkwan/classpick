@@ -97,6 +97,7 @@ const CSS = `.sp{padding:40px 0 64px}.sp-k{margin:0;font-size:13.5px;font-weight
 .sp-fee{font-variant-numeric:tabular-nums}.sp-fee em{font-style:normal;font-size:12px;font-weight:700;color:#92400E;margin-left:6px}
 .sp-note{margin:10px 0 0;font-size:13px;color:var(--sub)}
 .sp-mini{list-style:none;margin:0;padding:0;columns:2;gap:24px;font-size:14.5px}.sp-mini li{padding:6px 0;break-inside:avoid}.sp-mini span{color:var(--sub);font-size:12.5px}
+.sp-faq details{border-top:1px solid var(--line);padding:12px 0}.sp-faq details:last-child{border-bottom:1px solid var(--line)}.sp-faq summary{cursor:pointer;font-weight:700;font-size:15px}.sp-faq p{margin:8px 0 0;color:var(--ink2);font-size:14.5px;line-height:1.7}
 .sp-off{margin:28px 0 0;padding:14px 16px;background:var(--paper);border-radius:8px;font-size:13.5px;color:var(--ink2);line-height:1.7}
 .sp-src{margin:40px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--sub);line-height:1.7}
 @media(max-width:720px){.sp-mini{columns:1}.sp-list li{grid-template-columns:1fr;gap:4px}.sp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sp-dl{grid-template-columns:1fr}}
@@ -142,11 +143,24 @@ function main() {
       const zr = rows.filter((r) => (r.z || "기타") === z); if (!zr.length) return "";
       return `<section><h2>${E(z)}<small>${zr.length.toLocaleString()}곳</small></h2><ul class="sp-list">${zr.map(li).join("")}</ul></section>`;
     }).join("");
+    // 자주 묻는 질문 — 이 구 데이터로 계산한 사실만
+    const zc = zones.map((z) => [z, rows.filter((r) => r.z === z).length]).filter((x) => x[1]).sort((x, y) => y[1] - x[1]);
+    const withFee = rows.filter((r) => r.h && r.h[0] != null && r.h[0] >= LOWFEE).map((r) => r.h[0]).sort((x, y) => x - y);
+    const med = withFee.length ? withFee[Math.floor(withFee.length / 2)] : 0;
+    const FAQ = [
+      [`${gu}에는 학원이 몇 곳 있나요?`, `교육청에 신고된 곳은 학원 ${nh.toLocaleString()}곳, 교습소 ${nt.toLocaleString()}곳으로 모두 ${rows.length.toLocaleString()}곳입니다(목록 정리 ${TODAY}).`],
+      [`${gu}에서 학원이 가장 많은 동네는 어디인가요?`, zc.length ? `${zc.slice(0, 3).map(([z, n]) => `${z} ${n.toLocaleString()}곳`).join(", ")} 순입니다.` : ""],
+      [`${gu} 수학·영어 학원은 몇 곳인가요?`, `수학 ${cnt.math.toLocaleString()}곳, 영어 ${cnt.english.toLocaleString()}곳, 국어·논술 ${cnt.korean.toLocaleString()}곳, 과학 ${cnt.science.toLocaleString()}곳입니다. 한 학원이 여러 과목을 신고한 경우 과목마다 셉니다.`],
+      [`${gu} 고등 학원비는 보통 얼마인가요?`, med ? `교육청에 고등 과정 교습비를 신고한 ${withFee.length.toLocaleString()}곳의 최저 신고액 가운데값은 월 ${won(med)}입니다. 신고액이라 실제 수강료·교재비와 다를 수 있으니 상담 때 확인하세요.` : ""],
+    ].filter((x) => x[1]);
+    const faqHtml = `<section class="sp-faq"><h2>자주 묻는 질문</h2>${FAQ.map(([q, a], i) => `<details${i === 0 ? " open" : ""}><summary>${E(q)}</summary><p>${E(a)}</p></details>`).join("")}</section>`;
+    const faqLd = [{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
+      { "@context": "https://schema.org", "@type": "ItemList", name: `부산 ${gu} 학원`, numberOfItems: rows.length, itemListElement: rows.slice(0, 100).map((r, i) => ({ "@type": "ListItem", position: i + 1, url: BASE + r.url, name: r.n })) }];
     write(`busan/${slug}/index.html`, shell({
       title: `부산 ${gu} 학원 ${rows.length.toLocaleString()}곳 — 권역별 목록 · 클래스픽`,
       desc: `부산 ${gu} 학원 ${nh.toLocaleString()}곳과 교습소 ${nt.toLocaleString()}곳을 ${zones.slice(0, 4).join(", ")} 등 권역별로 정리했습니다. 수학 ${cnt.math} · 영어 ${cnt.english} · 국어 ${cnt.korean} · 과학 ${cnt.science}곳. 교육청 신고 자료 기준.`,
-      url: `/busan/${slug}/`, crumbs: [["부산 학원", "/busan/"], [gu, `/busan/${slug}/`]], nav: "busan",
-      body: `<p class="sp-k">부산 ${E(gu)} · 학원과 교습소</p><h1>${E(gu)} 학원 ${rows.length.toLocaleString()}곳</h1><p class="sp-lead">교육청에 신고된 ${E(gu)} 학원 ${nh.toLocaleString()}곳과 교습소 ${nt.toLocaleString()}곳을 권역별로 모았습니다. 이름을 누르면 학원비·정원·같은 건물 학원을 볼 수 있습니다.</p><a class="sp-cta" href="/explore.html?gu=${encodeURIComponent(gu)}">${E(gu)} 학원비 비교하기</a>${subjNav("")}${secs}`,
+      url: `/busan/${slug}/`, crumbs: [["부산 학원", "/busan/"], [gu, `/busan/${slug}/`]], nav: "busan", ld: faqLd,
+      body: `<p class="sp-k">부산 ${E(gu)} · 학원과 교습소</p><h1>${E(gu)} 학원 ${rows.length.toLocaleString()}곳</h1><p class="sp-lead">교육청에 신고된 ${E(gu)} 학원 ${nh.toLocaleString()}곳과 교습소 ${nt.toLocaleString()}곳을 권역별로 모았습니다. 이름을 누르면 학원비·정원·같은 건물 학원을 볼 수 있습니다.</p><a class="sp-cta" href="/explore.html?gu=${encodeURIComponent(gu)}">${E(gu)} 학원비 비교하기</a>${subjNav("")}${secs}${faqHtml}`,
     }));
     urls.push([`/busan/${slug}/`, "0.8"]); nPages++;
 

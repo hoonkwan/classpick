@@ -21,6 +21,7 @@
 .sp-fee{font-variant-numeric:tabular-nums}.sp-fee em{font-style:normal;font-size:12px;font-weight:700;color:#92400E;margin-left:6px}
 .sp-note{margin:10px 0 0;font-size:13px;color:var(--sub)}
 .sp-mini{list-style:none;margin:0;padding:0;columns:2;gap:24px;font-size:14.5px}.sp-mini li{padding:6px 0;break-inside:avoid}.sp-mini span{color:var(--sub);font-size:12.5px}
+.sp-faq details{border-top:1px solid var(--line);padding:12px 0}.sp-faq details:last-child{border-bottom:1px solid var(--line)}.sp-faq summary{cursor:pointer;font-weight:700;font-size:15px}.sp-faq p{margin:8px 0 0;color:var(--ink2);font-size:14.5px;line-height:1.7}
 .sp-off{margin:28px 0 0;padding:14px 16px;background:var(--paper);border-radius:8px;font-size:13.5px;color:var(--ink2);line-height:1.7}
 .sp-src{margin:40px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--sub);line-height:1.7}
 @media(max-width:720px){.sp-mini{columns:1}.sp-list li{grid-template-columns:1fr;gap:4px}.sp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sp-dl{grid-template-columns:1fr}}
