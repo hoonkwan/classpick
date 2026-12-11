@@ -100,7 +100,7 @@
       // 3 수업
       + '<section class="form rg-sec"><h2><i>3</i>수업</h2><div id="rg-cs"></div><button type="button" class="rg-add" data-rg="add-c">+ 수업 추가</button></section>'
       + '<section class="form rg-sec"><label class="rg-chk"><input type="checkbox" id="rg-agree"> <span>이미 공개한 강좌 정보와 강사 본인이 동의한 프로필만 보내며, 학생 정보는 넣지 않았습니다. <a class="u" href="terms.html" target="_blank" rel="noopener">이용약관</a>·<a class="u" href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>에 동의합니다.</span></label>'
-      + '<button type="submit" class="btn pri rg-submit">승인 요청 보내기</button><p class="rg-hint">보낸 내용은 운영팀 확인 후 공개됩니다. 공개 후에도 언제든 사유 없이 수정·삭제를 요청할 수 있습니다 (영업일 1일 이내).</p><p class="rg-err" id="rg-err" role="alert"></p></section>'
+      + '<button type="submit" class="btn pri rg-submit">승인 요청 보내기</button><p class="rg-hint">보낸 내용은 운영팀이 확인하는 대로 공개 여부를 안내드리며, 공개 후에도 언제든 사유 없이 수정·삭제를 요청할 수 있습니다.</p><p class="rg-err" id="rg-err" role="alert"></p></section>'
       + '</form>';
     addTeacher(el); addCourse(el);
     bind(el);
