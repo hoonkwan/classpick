@@ -1,4 +1,4 @@
-/* 클래스픽 아이엔 — 성적이 오르는 수업 매칭
+/* 클래스픽 아이엔 — 목표에 맞는 수업 매칭
  *
  *  대원칙: 학생의 성적 향상. 아이엔은 「지금 성적 → 목표 → 점수가 새는 곳」을 먼저 묻고,
  *  그 차이를 가장 빨리 메우는 수업을 고른다. 다닐 달·동네·학교·요일·시간대는 그 다음.
@@ -85,7 +85,7 @@
       label: function (v, P) { return +v === S(P).cur ? "지금 성적 지키기" : grLabel(+v, P); },
       ack: function (v, P) { var c = S(P).cur, g = c - v; return g > 0 ? "<b>" + E(grLabel(c, P)) + " → " + E(grLabel(+v, P)) + "</b>, " + g + "칸이네요. 그 " + g + "칸을 메우는 수업으로 고를게요." : ""; } },
     { id: "weak", skip: function (P) { return P.subj === "탐구"; },
-      ask: function (P) { return P.subj + " 점수가 가장 많이 새는 곳은 어디예요?"; }, note: "여기를 막는 수업이 점수를 제일 빨리 올려요.",
+      ask: function (P) { return P.subj + " 점수가 가장 많이 새는 곳은 어디예요?"; }, note: "여기를 다뤄 주는 수업부터 찾아볼게요.",
       chips: function (P) { return (WEAK[P.subj] || []).concat([["none", "잘 모르겠어요", "", "ghost"]]); },
       get: function (P) { return S(P).weak; }, set: function (P, v) { S(P).weak = v; }, clear: function (P) { delete S(P).weak; } },
     { id: "goal", skip: function (P) { return P.subj === "탐구" || goals(P).length === 1 && (S(P).goal = goals(P)[0][0]); },
@@ -164,7 +164,7 @@
       var now = LV[Math.min(5, t.cur)], goalLv = LV[Math.min(5, t.tgt || t.cur)] || now;
       var aim = now + Math.min(.8, Math.max(0, goalLv - now) * .6), d = Math.abs(cl - aim);
       s += 18 - d * 11;
-      if (d <= .7) why.push(cl > now + .3 ? "지금(" + grLabel(t.cur, P) + ")보다 한 단계 위 반 — 목표까지 끌어올리는 수준" + (c.level ? " · " + c.level : "") : "지금 실력에 맞는 반" + (c.level ? " · " + c.level : ""));
+      if (d <= .7) why.push(cl > now + .3 ? "지금(" + grLabel(t.cur, P) + ")보다 한 단계 위 반" + (c.level ? " · " + c.level : "") : "지금 실력에 맞는 반" + (c.level ? " · " + c.level : ""));
       else if (cl > aim) warn.push("지금 실력보다 꽤 높은 반 — 레벨테스트 상담 권장");
       else warn.push("목표보다 쉬운 반");
     }
@@ -210,13 +210,13 @@
     var t = S(P), subj = P.subj;
     P.done = P.done || []; if (P.done.indexOf(subj) < 0) P.done.push(subj); api.save();
     if (subj === "탐구") {
-      api.say("아직 클래스픽에 올라온 과학·사회 수업이 없어요. 탐구 수업이 등록되면 아이엔이 바로 골라 드릴게요. 지금은 국어·영어·수학 점수부터 같이 올려 봐요.");
+      api.say("아직 클래스픽에 올라온 과학·사회 수업이 없어요. 탐구 수업이 등록되면 아이엔이 바로 골라 드릴게요. 지금은 국어·영어·수학 수업부터 같이 볼게요.");
       return others(P, api);
     }
     last = recommend(P); shown = 0;
     var gap = t.cur && t.tgt ? t.cur - t.tgt : 0;
     var head = (t.cur ? '<div class="in-gap"><span>' + E(grLabel(t.cur, P).replace("등급", "")) + '<small>' + (isMid(P.g) ? "지금" : "지금 등급") + '</small></span>' + (gap > 0 ? '<i>→</i><span class="to">' + E(grLabel(t.tgt, P).replace("등급", "")) + '<small>목표</small></span>' : '') + '</div>' : '')
-      + (gap > 0 ? subj + " " + gap + "칸을 올리는 길로 골랐어요." : t.cur === 1 ? subj + " 최상위를 지키는 길로 골랐어요." : subj + " 점수를 올리는 길로 골랐어요.")
+      + (gap > 0 ? "지금 " + subj + " 등급이랑 목표까지 " + gap + "칸 차이를 보고 골랐어요." : t.cur === 1 ? subj + " 지금 1등급이라 그 수준에 맞는 수업으로 골랐어요." : "지금 " + subj + " 등급이랑 목표를 보고 골랐어요.")
       + (t.weak && t.weak !== "none" ? " 점수가 새는 <b>" + E(((WEAK[subj] || []).filter(function (x) { return x[0] === t.weak; })[0] || [0, ""])[1]) + "</b>부터 막는 수업을 앞에 뒀어요." : "");
     var notes = (P.area ? [P.area] : ["센텀", "사직"]).map(function (ar) { var n = C().termNote(ar, +P.m); return n ? ar + " " + n : ""; }).filter(Boolean);
     api.say(head + (notes.length ? '<small>' + E(notes.join(" / ")) + ' — 새 시간표가 나오면 다시 골라 드릴게요.</small>' : ''));
@@ -241,7 +241,7 @@
   function onAct(a, P, api, el) {
     if (a === "more") return more(P, api);
     if (a === "others") return others(P, api);
-    if (a === "subj") { P.subj = el.getAttribute("data-val"); api.save(); api.say("좋아요, <b>" + E(P.subj) + "</b>도 올려 봐요."); return api.step(); }
+    if (a === "subj") { P.subj = el.getAttribute("data-val"); api.save(); api.say("좋아요, <b>" + E(P.subj) + "</b>도 같이 볼게요."); return api.step(); }
     if (a === "plan") { location.hash = "#/plan"; return; }
     if (a === "widen-area") { P.area = ""; api.save(); return api.step(); }
     if (a === "widen-time") { P.d = []; P.tb = []; api.save(); return api.step(); }
