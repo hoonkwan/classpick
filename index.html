@@ -432,7 +432,7 @@ img{display:block;max-width:100%}
     <dt>운영</dt><dd>클래스픽 운영팀</dd>
     <dt>지역</dt><dd>부산 센텀 · 사직</dd>
     <dt>문의·정정</dt><dd><a class="u" href="mailto:class-pick@naver.com">class-pick@naver.com</a></dd>
-    <dt>처리 기한</dt><dd>정정·삭제 요청은 사유 확인 없이 영업일 1일 이내</dd>
+    <dt>정정·삭제</dt><dd>요청을 확인하는 대로 이유를 묻지 않고 고치거나 내려요</dd>
     <dt>운영 단계</dt><dd>베타 · 입점 학원 1곳 (추가 입점 검토 중)</dd>
     <dt>데이터</dt><dd id="foot-data">-</dd>
   </dl>
@@ -822,7 +822,7 @@ function vRegister(){
     +'<label class="field">개강일 (선택)<input name="start" maxlength="20" placeholder="예: 11/9"></label>'
     +'<label class="field full">수업 내용 (선택)<textarea name="content" maxlength="300"></textarea></label>'
     +'<label class="field full">공개 자료 주소 (선택)<input name="src" maxlength="200" placeholder="홈페이지·블로그 시간표 주소"></label>'
-    +'</div><details class="rg-more"><summary>수업 상세 <span class="rg-sub">학부모 상담 자료로 그대로 쓰입니다</span></summary><div class="fgrid" style="margin-top:12px">'
+    +'</div><details class="rg-more"><summary>수업 상세 <span class="rg-sub">학부모 상담 때 이 내용이 보여요</span></summary><div class="fgrid" style="margin-top:12px">'
     +'<label class="field">대상 수준<input name="d_lv" maxlength="40" placeholder="예: 내신 2~3등급 → 1등급"></label>'
     +'<label class="field">정원<input name="d_cap" maxlength="20" placeholder="예: 8명"></label>'
     +'<label class="field full">교재<input name="d_bk" maxlength="80"></label>'
@@ -890,7 +890,7 @@ function showNotice(force){
     +'<h3>클래스픽은</h3><ul><li>부산 센텀·사직 학원이 공개·제공한 강좌 시간표를 정리해 보여 주는 정보 서비스입니다. 가격·후기·추천은 다루지 않습니다.</li></ul>'
     +'<h3>입점 학원</h3><ul><li>현재 교육인학원(센텀점·사직점) 한 곳이 입점해 있고, 다른 학원도 입점을 검토하고 있습니다.</li><li>모든 학원·강좌에 같은 정렬 기준(과목 → 학년 → 강좌명)을 적용합니다.</li></ul>'
     +'<h3>정보 정확성</h3><ul><li>'+esc(RAW.source||"")+' 기준, '+esc(RAW.updated||"")+' 반영. 시간·요일·강사는 바뀔 수 있으니 등록 전 학원에 확인해 주세요.</li><li>강사 사진·소개는 학원이 공식 홈페이지에 공개한 자료만 싣고, 연락처·주소 등 개인정보는 다루지 않습니다.</li></ul>'
-    +'<h3>정정·삭제 요청</h3><ul><li>학원·강사 누구든 <a class="u" href="mailto:'+MAIL+'">'+MAIL+'</a>로 요청하면 사유 확인 없이 영업일 1일 이내에 고치거나 내립니다.</li></ul>'
+    +'<h3>정정·삭제 요청</h3><ul><li>학원·강사 누구든 <a class="u" href="mailto:'+MAIL+'">'+MAIL+'</a>로 요청하면 이유를 묻지 않고 고치거나 내려요.</li></ul>'
     +'</div><div class="sheet-f"><button type="button" class="btn pri" data-act="notice-ok">확인했습니다</button></div></div></div>';
   document.body.style.overflow="hidden";
 }
@@ -958,8 +958,8 @@ function vGate(){
     +'<div class="in-top-chat" id="in-top-here"></div></div></section>'
     +'<section class="mp-hero gx-hero" id="tt"><div class="mp-hero-bg"></div><div class="mp-hero-in gx-hero-in"><div class="gx-copy">'
     +'<div class="mp-eyebrow">부산 센텀 · 사직 학원 시간표</div>'
-    +'<h1 class="mp-h1 gx-h1"><span class="ln">학원 시간표,</span><br><span class="accent ln">한 장으로 겹쳐 보세요.</span></h1>'
-    +'<p class="mp-sub">요일·시간·선생님을 학원마다 따로 묻지 않아도 됩니다. 동네를 고르고, 학년과 과목을 고르고, 마음에 드는 수업을 내 시간표에 담으면 겹치는 시간이 바로 보입니다.</p>'
+    +'<h1 class="mp-h1 gx-h1"><span class="ln">다니는 학원 시간표,</span><br><span class="accent ln">겹치는지 바로 보여요</span></h1>'
+    +'<p class="mp-sub">학원마다 전화해서 요일, 시간, 선생님을 물어볼 필요 없어요. 동네, 학년, 과목을 고르고 듣고 싶은 수업을 담으면 시간이 겹치는지 바로 보여요.</p>'
     +'<div class="gx-regions">'+REGIONS.map(function(g){var st=regStats(g.area);
       return'<a class="gx-reg" href="#/'+g.slug+'">'+(recent===g.slug?'<em>최근</em>':'')+'<b>'+g.area+'</b><span>수업 '+st.n+' · 선생님 '+st.teachers+'</span><i aria-hidden="true">→</i></a>'}).join("")+'</div></div>'
     +(demo.length?'<figure class="gx-demo"><figcaption><span>'+esc(demoArea)+' · 예비고1 겨울 PRE H</span><b>실제 시간표 · 수업 '+demo.length+'개</b></figcaption>'+gxWeek(demo)
@@ -1003,7 +1003,7 @@ function vMain(){
   return'<div class="mp">'
     +'<section class="mp-hero"><div class="mp-hero-bg"></div><div class="mp-hero-in">'
     +'<div class="mp-eyebrow">예비고1 겨울 PRE H'+(fs?' · '+fs+' 첫 개강':'')+'</div>'
-    +'<h1 class="mp-h1"><span class="ln">'+esc(RA)+' 학원 시간표,</span><br><span class="accent ln">한 화면에서 비교하세요.</span></h1>'
+    +'<h1 class="mp-h1"><span class="ln">'+esc(RA)+' 학원 시간표</span><br><span class="accent ln">여기서 같이 보세요</span></h1>'
     +'<p class="mp-sub">학년과 과목을 고르면 요일·시간·선생님이 바로 보입니다. 지금은 '+esc(ACADS.map(function(a){return a.full}).join(", "))+' '+(TODAY.getMonth()+1)+'월 시간표를 싣고 있습니다.</p>'
     +'<div class="mp-actions"><a class="mp-btn pri" href="'+RP+'list">전체 시간표 보기</a><a class="mp-btn sec" href="'+listHref({g:"예비고1"})+'">예비고1 PRE H 보기</a></div>'
     +'<div class="mp-quick">'+GCHIPS.map(function(g){return'<a href="'+listHref({g:g[0]})+'">'+esc(g[1])+'<small>'+gcount(g[0])+'</small></a>'}).join("")+'</div>'
