@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /desk-guide.html
+Disallow: /ad-kit.html
+
+Sitemap: https://classpick.vercel.app/sitemap.xml

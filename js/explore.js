@@ -60,7 +60,7 @@
     var r = rget(), inR = r.items.some(function (x) { return x.id === a.id; }), fe = feeOf(a), own = OWN.test(a.n);
     var tags = (a.s || a.f || "").split(",").map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 6);
     var q = encodeURIComponent(a.addr || a.n);
-    return '<li class="xi"><div><div class="xi-n"><b>' + esc(a.n) + '</b><span class="xi-k' + (a.k === "교습소" ? " t" : "") + '">' + esc(a.k || "") + "</span>" + (own ? '<span class="xi-own">교육인학원 직영</span>' : "") + "</div>"
+    return '<li class="xi"><div><div class="xi-n"><b>' + esc(a.n) + '</b><span class="xi-k' + (a.k === "교습소" ? " t" : "") + '">' + esc(a.k || "") + "</span>" + (own ? '<span class="xi-own" title="클래스픽 운영사(교육인)가 직접 운영하는 학원이라 맨 위에 고정해 보여 줍니다">광고 · 클래스픽 운영사 직영</span>' : "") + "</div>"
       + '<p class="xi-m">' + [a.z, a.d, a.est ? a.est.slice(0, 4) + "년 설립" : ""].filter(Boolean).map(esc).join(" · ") + "</p>"
       + (tags.length ? '<div class="xi-tags">' + tags.map(function (t) { return "<span>" + esc(t) + "</span>"; }).join("") + "</div>" : "")
       + '<p class="xi-addr">' + esc(a.addr || "주소 미신고") + (a.bn && !f.b ? '<button type="button" class="xi-bld" data-b="' + esc(a.b) + '">같은 건물 학원 ' + a.bn + "곳</button>" : "") + "</p></div>"
@@ -139,7 +139,7 @@
   $("#f-subj").onclick = function (e) { var b = e.target.closest("[data-s]"); if (!b) return; f.subj = b.dataset.s; Array.prototype.forEach.call(this.children, function (x) { x.setAttribute("aria-pressed", String(x === b)); }); apply(); };
   ["k1", "k2", "fee", "bld"].forEach(function (k) { var el = $("#f-" + (k === "k1" ? "kind1" : k === "k2" ? "kind2" : k)); el.onchange = function () { f[k] = el.checked; apply(); }; });
 
-  var hp = new URLSearchParams(location.search); if (hp.get("gu") && GU.indexOf(hp.get("gu")) >= 0) { f.gu = hp.get("gu"); $("#f-gu").value = f.gu; }
+  var hp = new URLSearchParams(location.search); if (hp.get("gu") && GU.indexOf(hp.get("gu")) >= 0) { f.gu = hp.get("gu"); $("#f-gu").value = f.gu; } if (hp.get("q")) { f.q = hp.get("q").slice(0, 40); var qi = document.querySelector("#f-q, input[type=search]"); if (qi) qi.value = f.q; } if (hp.get("subj") && SUBJ.some(function (x) { return x[0] === hp.get("subj"); })) { f.subj = hp.get("subj"); Array.prototype.forEach.call($("#f-subj").children, function (x) { x.setAttribute("aria-pressed", String(x.dataset.s === f.subj)); }); }
   fetch("data/busan/index.json").then(function (r) { return r.json(); }).then(function (j) { IDX = j; go(); }).catch(function () { $("#count").textContent = "학원 자료를 불러오지 못했습니다. 새로고침해 주세요."; });
   route();
 })();
