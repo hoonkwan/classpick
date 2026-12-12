@@ -7,12 +7,12 @@
 <meta name="description" content="클래스픽 개인정보처리방침 — 개인정보 처리 목적·항목·보유기간·정보주체 권리 행사 방법 등 안내." />
 <style>
   :root{
-    --bg:#fbfbfd;--fg:#1d1d1f;--muted:#86868b;--muted2:#6e6e73;
+    --bg:#fbfbfd;--fg:#121514;--muted:#6e7773;--muted2:#3c4441;
     --hair:rgba(0,0,0,0.08);--hair-strong:rgba(0,0,0,0.16);
-    --accent:#0071e3;--shadow:0 4px 20px rgba(0,0,0,0.04);
+    --accent:#0f766e;--shadow:0 4px 20px rgba(0,0,0,0.04);
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue","Noto Sans KR",system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.47}
+  html,body{background:var(--bg);color:var(--fg);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.55;word-break:keep-all}
   body{padding-bottom:60px}
   a{color:var(--fg);font-weight:500;text-decoration:none}
   a:hover{color:var(--accent);text-decoration:underline}
@@ -32,10 +32,10 @@
   .doc-hero{padding:80px 0 32px;border-bottom:1px solid var(--hair);margin-bottom:32px}
   .doc-hero h1{font-size:clamp(34px,5vw,52px);font-weight:600;letter-spacing:-0.025em;line-height:1.1}
   .doc-hero h1 b{color:var(--accent)}
-  .doc-hero .meta{color:var(--muted);font-size:13px;margin-top:14px;font-weight:500;letter-spacing:0.04em;text-transform:uppercase}
+  .doc-hero .meta{color:var(--muted);font-size:13px;margin-top:14px;font-weight:500}
 
   .doc-toc{background:#fff;border-radius:18px;padding:22px 26px;box-shadow:var(--shadow);margin-bottom:32px}
-  .doc-toc h3{font-size:12px;color:var(--muted);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:12px;font-weight:500}
+  .doc-toc h3{font-size:13px;color:var(--muted);margin-bottom:12px;font-weight:600}
   .doc-toc ol{list-style:none;counter-reset:toc;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px 14px;font-size:14px}
   .doc-toc ol li{counter-increment:toc;padding-left:26px;position:relative;line-height:1.5}
   .doc-toc ol li::before{content:counter(toc) ".";position:absolute;left:0;color:var(--accent);font-weight:600}
@@ -51,9 +51,10 @@
   .doc article ul{margin:10px 0 10px 24px;font-size:15px;line-height:1.75;color:var(--muted2)}
   .doc article ul li{margin:4px 0}
   .doc article ul li b{color:var(--fg);font-weight:500}
-  .doc article table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
-  .doc article th,.doc article td{border:1px solid var(--hair);padding:10px 14px;text-align:left;vertical-align:top}
-  .doc article th{background:#f5f5f7;font-weight:500;color:var(--fg);font-size:12px;letter-spacing:0.04em;text-transform:uppercase}
+  .doc article .tbl-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0}
+  .doc article table{width:100%;border-collapse:collapse;font-size:14px}
+  .doc article th,.doc article td{border:1px solid var(--hair);padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+  .doc article th{background:#f5f5f7;font-weight:600;color:var(--fg);font-size:12.5px}
   .doc article td{color:var(--muted2)}
   .doc article td b{color:var(--fg);font-weight:500}
   .doc article .callout{background:#fff7f1;border:1px solid #f3c4bd;border-radius:14px;padding:16px 18px;font-size:14px;color:#a93515;margin:14px 0;line-height:1.7}
@@ -79,17 +80,17 @@
   <div class="bar-in">
     <div class="logo">
       <a href="/"><div class="mark">클래스픽<span class="dot">.</span></div></a>
-      <div class="sub mono">PRIVACY POLICY</div>
+      <div class="sub">개인정보처리방침</div>
     </div>
     <div class="nav-spacer"></div>
-    <a href="/" class="back-link">← 메인으로</a>
+    <a href="/" class="back-link">메인으로</a>
   </div>
 </header>
 
 <main>
   <div class="doc-hero">
     <h1><b>개인정보처리방침</b></h1>
-    <div class="meta">시행일 2026-05-26 · 최종 개정 2026-11-06 (온라인 수업 등록·승인 절차 항목)</div>
+    <div class="meta">시행일 2026-05-26 · 최종 개정 2026-12-12 (운영사 표시 및 처리 안내 정리)</div>
   </div>
 
   <div class="doc-toc">
@@ -134,16 +135,16 @@
 
     <article id="s3">
       <h2><span class="n">03</span> 처리하는 개인정보 항목</h2>
-      <table>
+      <div class="tbl-wrap"><table>
         <tr><th>처리 항목</th><th>수집 방법</th><th>수집 근거</th></tr>
         <tr><td><b>이메일 주소</b> (정정·삭제 요청자)</td><td>요청 메일 수신</td><td>정보주체의 자발적 제공</td></tr>
         <tr><td><b>등록 담당자 연락처</b> (이름, 전화 또는 이메일)</td><td>학원 수업 등록 신청 시 담당자가 직접 입력</td><td>승인·반려 결과 안내. 운영팀(관리자)만 열람하며 공개 화면에 나오지 않음</td></tr>
-        <tr><td><b>강사 프로필</b> (이름·과목·한줄 소개·약력·사진)</td><td>학원이 등록 신청 시 제공 (강사 본인 동의 전제)</td><td>승인 후 강좌 정보와 함께 공개. 강사·학원 요청 시 영업일 1일 이내 내림</td></tr>
+        <tr><td><b>강사 프로필</b> (이름·과목·한줄 소개·약력·사진)</td><td>학원이 등록 신청 시 제공 (강사 본인 동의 전제)</td><td>승인 후 강좌 정보와 함께 공개. 강사·학원 요청을 확인하는 대로 지체 없이 내림</td></tr>
         <tr><td><b>등록 신청 접속 IP</b></td><td>등록 신청 시 자동 기록</td><td>스팸·과다 신청 방지. 관리자만 열람</td></tr>
         <tr><td><b>접속 로그</b> (IP·접속시각·User-Agent)</td><td>호스팅 제공자(Vercel) 자동 수집</td><td>서비스 운영·보안</td></tr>
-      </table>
+      </table></div>
       <div class="callout">
-        본 서비스는 <b>학원에서 운영 중인 강좌 강사명</b>을 노출할 수 있으나, 이는 각 학원이 자신의 블로그·홈페이지·홍보물 등을 통해 <b>이미 공개한 정보</b>이며, 본 서비스가 강사 개인의 연락처·집주소·주민번호·생년월일 등 민감 개인정보를 별도로 수집·노출하는 일은 없습니다. 강사 사진·한줄 소개·약력은 입점 학원이 공식 홈페이지에 이미 공개한 프로필 자료만 학원 제공 범위에서 게시합니다. 강사 본인이 강사명·사진 노출을 원치 않을 경우, <a href="mailto:class-pick@naver.com">class-pick@naver.com</a> 으로 요청 시 영업일 1일 이내 익명 처리하거나 삭제합니다.
+        본 서비스는 <b>학원에서 운영 중인 강좌 강사명</b>을 노출할 수 있으나, 이는 각 학원이 자신의 블로그·홈페이지·홍보물 등을 통해 <b>이미 공개한 정보</b>이며, 본 서비스가 강사 개인의 연락처·집주소·주민번호·생년월일 등 민감 개인정보를 별도로 수집·노출하는 일은 없습니다. 강사 사진·한줄 소개·약력은 입점 학원이 공식 홈페이지에 이미 공개한 프로필 자료만 학원 제공 범위에서 게시합니다. 강사 본인이 강사명·사진 노출을 원치 않을 경우, <a href="mailto:class-pick@naver.com">class-pick@naver.com</a> 으로 요청해 주시면 확인하는 대로 지체 없이 익명 처리하거나 삭제합니다.
       </div>
     </article>
 
@@ -169,12 +170,12 @@
 
     <article id="s6">
       <h2><span class="n">06</span> 개인정보 처리의 위탁</h2>
-      <table>
+      <div class="tbl-wrap"><table>
         <tr><th>수탁자</th><th>위탁 업무 내용</th><th>위치</th></tr>
         <tr><td>Vercel Inc.</td><td>웹사이트 호스팅 및 접속로그 처리</td><td>미국 (개인정보 국외이전 동의에 갈음)</td></tr>
         <tr><td>NAVER Corp.</td><td>요청 메일(class-pick@naver.com) 수신 및 보관</td><td>대한민국</td></tr>
         <tr><td>GitHub, Inc.</td><td>정적 자원(소스코드) 저장 및 배포 트리거</td><td>미국 (개인정보 미포함)</td></tr>
-      </table>
+      </table></div>
       <p>수탁자가 변경되거나 위탁 업무가 추가되는 경우 본 처리방침을 통해 공개하고, 필요시 정보주체의 동의를 받겠습니다.</p>
     </article>
 
@@ -187,7 +188,7 @@
         <li>삭제 요구 (단, 다른 법령에서 그 개인정보가 수집 대상으로 명시되어 있는 경우는 제외)</li>
         <li>처리 정지 요구</li>
       </ul>
-      <p>권리 행사는 <a href="mailto:class-pick@naver.com">class-pick@naver.com</a> 으로 이메일을 통해 가능하며, 운영자는 이에 대해 <b>영업일 1일 이내(통상 24시간 이내)</b> 처리합니다. 별도의 사유 확인 없이 요청을 우선 반영합니다.</p>
+      <p>권리 행사는 <a href="mailto:class-pick@naver.com">class-pick@naver.com</a> 으로 이메일을 통해 가능하며, 운영자는 요청을 확인하는 대로 별도의 사유 확인 없이 <b>지체 없이</b> 처리하고 결과를 회신합니다.</p>
     </article>
 
     <article id="s8">
@@ -211,12 +212,12 @@
     <article id="s10">
       <h2><span class="n">10</span> 쿠키 및 로컬 저장소(localStorage) 운영</h2>
       <p>본 서비스는 이용 편의를 위해 정보주체의 브라우저에 다음 정보를 저장합니다. 이는 정보주체의 기기 내에만 저장되며 운영자 서버로 전송되지 않습니다.</p>
-      <table>
+      <div class="tbl-wrap"><table>
         <tr><th>저장 항목</th><th>저장 키</th><th>용도</th><th>저장 기간</th></tr>
         <tr><td>강좌 데이터 캐시</td><td>classpick:courses:v6</td><td>오프라인 조회·반응 속도</td><td>이용자 삭제 전까지</td></tr>
         <tr><td>안내 모달 노출 기록</td><td>classpick:notice:dismissed:v1</td><td>1회 노출 후 자동 닫힘</td><td>이용자 삭제 전까지</td></tr>
-      </table>
-      <p>정보주체는 브라우저 설정(개발자 도구 → Application → Local Storage)에서 위 항목을 직접 삭제할 수 있습니다.</p>
+      </table></div>
+      <p>정보주체는 브라우저 설정(개발자 도구 › Application › Local Storage)에서 위 항목을 직접 삭제할 수 있습니다.</p>
     </article>
 
     <article id="s11">
@@ -232,9 +233,9 @@
         <li>학원이 본 서비스의 강좌 등록 기능을 통해 직접 제공한 정보</li>
       </ul>
       <p>학원·강사는 다음 절차에 따라 강좌 정보의 정정 또는 삭제를 요청할 수 있습니다.</p>
-      <ol style="margin:8px 0 8px 22px;font-size:14px;line-height:1.75;color:var(--ink-soft)">
+      <ol style="margin:8px 0 8px 22px;font-size:15px;line-height:1.75;color:var(--muted2)">
         <li><a href="mailto:class-pick@naver.com?subject=정정/삭제 요청">class-pick@naver.com</a> 으로 학원명·강좌명(또는 강사명)을 기재하여 메일 발송</li>
-        <li>운영자가 영업일 1일 이내(통상 24시간 이내) 요청 접수 회신</li>
+        <li>운영자가 요청을 확인하는 대로 접수 회신</li>
         <li>별도 사유 확인 없이 요청을 우선 반영하여 정정 또는 삭제 처리</li>
         <li>처리 완료 후 회신 메일 발송</li>
       </ol>
@@ -244,9 +245,10 @@
       <h2><span class="n">13</span> 개인정보 보호책임자</h2>
       <p>운영자는 개인정보 보호 관련 업무를 다음 창구를 통해 단일하게 처리합니다.</p>
       <ul>
-        <li><b>부서</b> — 클래스픽 운영팀</li>
+        <li><b>운영사 · 대표자</b> — 교육인 · 윤훈관 (사업자등록번호 880-92-02239)</li>
+        <li><b>담당 부서</b> — 클래스픽 운영팀</li>
         <li><b>이메일</b> — <a href="mailto:class-pick@naver.com">class-pick@naver.com</a></li>
-        <li><b>처리 약속</b> — 접수 후 영업일 1일 이내 회신</li>
+        <li><b>처리 원칙</b> — 요청을 확인하는 대로 이유를 묻지 않고 지체 없이 회신·반영</li>
       </ul>
     </article>
 
@@ -274,11 +276,10 @@
   <b>운영자 정보</b> (정보통신망법 제25조 표시)
   <dl class="opmeta">
     <dt>서비스명</dt><dd>클래스픽 (classpick.vercel.app)</dd>
-    <dt>운영</dt><dd>클래스픽 운영팀</dd>
-    <dt>서비스 지역</dt><dd>부산 센텀 · 사직</dd>
-    <dt>입점 학원</dt><dd>교육인학원 (1곳 · 다른 학원 입점 검토 중)</dd>
+    <dt>운영</dt><dd>교육인 (대표 윤훈관 · 사업자등록번호 880-92-02239)</dd>
+    <dt>서비스 지역</dt><dd>부산 (센텀·사직 시간표 및 부산 16개 구 학원 정보)</dd>
     <dt>문의·정정</dt><dd><a href="mailto:class-pick@naver.com">class-pick@naver.com</a></dd>
-    <dt>처리 기한</dt><dd>영업일 1일 이내</dd>
+    <dt>정정·삭제</dt><dd>요청을 확인하는 대로 이유를 묻지 않고 고치거나 내려요</dd>
   </dl>
   <br>
   <a href="/">메인</a> · <a href="/terms.html">이용약관</a> · <b>개인정보처리방침</b>

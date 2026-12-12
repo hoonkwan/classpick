@@ -52,7 +52,7 @@ button.in-mine:hover i,button.in-mine:focus-visible i{opacity:1}
 .in-chip.ghost{border-style:dashed;background:transparent}
 .in-chips.multi .in-chip{min-width:52px;align-items:center}
 .in-next{margin-top:10px}
-.in-go{width:100%;min-height:46px;border:0;border-radius:14px;background:var(--in-navy);color:#fff;font-size:15px;font-weight:800}
+.in-go{width:100%;min-height:46px;padding:0 16px;text-align:center;border:0;border-radius:14px;background:var(--in-navy);color:#fff;font-size:15px;font-weight:800}
 .in-go:hover{background:#3b607a}
 .in-input{flex:none;display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--in-line);background:#fbfaf6}
 .in-input input{flex:1;min-width:0;height:46px;border:1px solid #dce6ed;border-radius:14px;padding:0 14px;font:inherit;font-size:15px;color:#2f4b5f;background:#fff;outline:none}
