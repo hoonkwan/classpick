@@ -52,7 +52,7 @@
     var med = fees.length ? fees[Math.floor(fees.length / 2)] : null;
     var gname = { h: "고등", m: "중등", e: "초등" }[f.grade];
     $("#stat").innerHTML = "<div><dt>조건에 맞는 곳</dt><dd>" + rows.length.toLocaleString() + "<small>곳</small></dd></div><div><dt>" + gname + " 학원비 신고</dt><dd>" + fees.length.toLocaleString() + "<small>곳</small></dd></div><div><dt>" + gname + " 월 학원비 가운데값</dt><dd>" + (med ? won(med) + "<small>원</small>" : "—") + "</dd></div>";
-    $("#count").innerHTML = esc(f.gu) + (f.zone ? " · " + esc(f.zone) : "") + (f.b ? " · " + esc(f.b) + " 건물" : "") + " — <b>" + rows.length.toLocaleString() + "</b>곳" + (f.b ? ' <button type="button" class="xi-bld" id="b-clear">건물 조건 풀기</button>' : "");
+    $("#count").innerHTML = esc(f.gu) + (f.zone ? " · " + esc(f.zone) : "") + (f.b ? " · " + esc(f.b) + " 건물" : "") + " <b>" + rows.length.toLocaleString() + "</b>곳" + (f.b ? ' <button type="button" class="xi-bld" id="b-clear">건물 조건 풀기</button>' : "");
     var bc = $("#b-clear"); if (bc) bc.onclick = function () { f.b = ""; apply(); };
     shown = 0; $("#list").innerHTML = ""; more();
   }
@@ -60,11 +60,11 @@
     var r = rget(), inR = r.items.some(function (x) { return x.id === a.id; }), fe = feeOf(a), own = OWN.test(a.n);
     var tags = (a.s || a.f || "").split(",").map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 6);
     var q = encodeURIComponent(a.addr || a.n);
-    return '<li class="xi"><div><div class="xi-n"><b>' + esc(a.n) + '</b><span class="xi-k' + (a.k === "교습소" ? " t" : "") + '">' + esc(a.k || "") + "</span>" + (own ? '<span class="xi-own" title="클래스픽 운영사(교육인)가 직접 운영하는 학원이라 맨 위에 고정해 보여 줍니다">광고 · 클래스픽 운영사 직영</span>' : "") + "</div>"
+    return '<li class="xi"><div><div class="xi-n"><b>' + esc(a.n) + '</b><span class="xi-k' + (a.k === "교습소" ? " t" : "") + '">' + esc(a.k || "") + "</span>" + (own ? '<span class="xi-own" title="클래스픽 운영사(교육인)가 직접 운영하는 학원이라 맨 위에 고정해 보여 줘요">광고 · 클래스픽 운영사 직영</span>' : "") + "</div>"
       + '<p class="xi-m">' + [a.z, a.d, a.est ? a.est.slice(0, 4) + "년 설립" : ""].filter(Boolean).map(esc).join(" · ") + "</p>"
       + (tags.length ? '<div class="xi-tags">' + tags.map(function (t) { return "<span>" + esc(t) + "</span>"; }).join("") + "</div>" : "")
       + '<p class="xi-addr">' + esc(a.addr || "주소 미신고") + (a.bn && !f.b ? '<button type="button" class="xi-bld" data-b="' + esc(a.b) + '">같은 건물 학원 ' + a.bn + "곳</button>" : "") + "</p></div>"
-      + '<div class="xi-fee">' + (fe ? "<small>" + { h: "고등", m: "중등", e: "초등" }[f.grade] + " 월 학원비</small><b>" + won(fe[0]) + (fe[1] && fe[1] !== fe[0] ? "~" + won(fe[1]) : "") + "원</b>" + (fe[0] < LOWFEE ? '<em class="xi-low" title="교육청 신고액이 5만원 미만이라 회당·단기 특강 금액일 수 있습니다">확인 필요</em>' : "") : '<span class="none">' + { h: "고등", m: "중등", e: "초등" }[f.grade] + " 학원비 미신고</span>") + (a.cap ? '<small class="cap">정원 ' + a.cap + "명</small>" : "") + "</div>"
+      + '<div class="xi-fee">' + (fe ? "<small>" + { h: "고등", m: "중등", e: "초등" }[f.grade] + " 월 학원비</small><b>" + won(fe[0]) + (fe[1] && fe[1] !== fe[0] ? "~" + won(fe[1]) : "") + "원</b>" + (fe[0] < LOWFEE ? '<em class="xi-low" title="교육청 신고액이 5만원 미만이라 회당·단기 특강 금액일 수 있어요">확인 필요</em>' : "") : '<span class="none">' + { h: "고등", m: "중등", e: "초등" }[f.grade] + " 학원비 미신고</span>") + (a.cap ? '<small class="cap">정원 ' + a.cap + "명</small>" : "") + "</div>"
       + '<div class="xi-act"><button type="button" class="add" data-add="' + esc(a.id) + '" aria-pressed="' + inR + '">' + (inR ? "동선에 담김" : "동선에 담기") + "</button>"
       + (a.tel ? '<a href="tel:' + esc(a.tel.replace(/[^0-9]/g, "")) + '">' + esc(a.tel) + "</a>" : "")
       + '<a href="https://map.kakao.com/?q=' + q + '" target="_blank" rel="noopener">지도</a></div>'
@@ -73,7 +73,7 @@
   function more() {
     var next = rows.slice(shown, shown + PAGE);
     if (!rows.length) {
-      $("#list").innerHTML = '<li class="xempty">조건에 맞는 학원이 없습니다. 과목이나 권역 조건을 풀어 보세요. <button type="button" class="xi-bld" id="x-reset">조건 초기화</button></li>';
+      $("#list").innerHTML = '<li class="xempty">조건에 맞는 학원이 없어요. 과목이나 권역 조건을 풀어 보세요. <button type="button" class="xi-bld" id="x-reset">조건 초기화</button></li>';
       var xr = $("#x-reset");
       if (xr) xr.onclick = function () {
         f.zone = ""; f.subj = ""; f.q = ""; f.k1 = true; f.k2 = true; f.fee = false; f.bld = false; f.b = "";
@@ -140,6 +140,6 @@
   ["k1", "k2", "fee", "bld"].forEach(function (k) { var el = $("#f-" + (k === "k1" ? "kind1" : k === "k2" ? "kind2" : k)); el.onchange = function () { f[k] = el.checked; apply(); }; });
 
   var hp = new URLSearchParams(location.search); if (hp.get("gu") && GU.indexOf(hp.get("gu")) >= 0) { f.gu = hp.get("gu"); $("#f-gu").value = f.gu; } if (hp.get("q")) { f.q = hp.get("q").slice(0, 40); var qi = document.querySelector("#f-q, input[type=search]"); if (qi) qi.value = f.q; } if (hp.get("subj") && SUBJ.some(function (x) { return x[0] === hp.get("subj"); })) { f.subj = hp.get("subj"); Array.prototype.forEach.call($("#f-subj").children, function (x) { x.setAttribute("aria-pressed", String(x.dataset.s === f.subj)); }); }
-  fetch("data/busan/index.json").then(function (r) { return r.json(); }).then(function (j) { IDX = j; go(); }).catch(function () { $("#count").textContent = "학원 자료를 불러오지 못했습니다. 새로고침해 주세요."; });
+  fetch("data/busan/index.json").then(function (r) { return r.json(); }).then(function (j) { IDX = j; go(); }).catch(function () { $("#count").textContent = "학원 자료를 불러오지 못했어요. 새로고침해 주세요."; });
   route();
 })();
