@@ -32,7 +32,7 @@ const won = (v) => (v >= 10000 ? (Math.round(v / 1000) / 10).toString().replace(
 const LOWFEE = 50000;
 const OWN = /교육인\(in\)학원|교육인학원|교육\(in\)학원/i;
 
-const SRC = `자료 출처: 한국교육학술정보원 나이스 교육정보 개방포털 「학원교습소정보」(부산광역시교육청 신고 자료) · 목록 정리 ${TODAY}. 휴원·폐원·변경이 늦게 반영될 수 있어요. 클래스픽은 교육인(대표 윤훈관)이 운영합니다.`;
+const SRC = `자료 출처: 한국교육학술정보원 나이스 교육정보 개방포털 「학원교습소정보」(부산광역시교육청 신고 자료) · 목록 정리 ${TODAY}. 휴원·폐원·변경이 늦게 반영될 수 있어요. 클래스픽은 교육인(대표 윤훈관)이 운영해요.`;
 
 function write(rel, html) {
   const f = path.join(ROOT, rel);
@@ -105,6 +105,7 @@ const CSS = `.sp{padding:40px 0 64px}.sp-k{margin:0;font-size:13.5px;font-weight
 
 const idOf = (a) => crypto.createHash("sha1").update(a.n + "|" + a.addr).digest("hex").slice(0, 8);
 const telOk = (t) => t && !/^01[016789]/.test(String(t).replace(/[^0-9]/g, ""));
+const josa = (w, a, b) => { const s = (w || "").replace(/[\s\u200B-\u200D\uFEFF.!?)}\]]+$/g, ""); const ch = s.slice(-1), c = ch.charCodeAt(0); return c >= 0xAC00 && c <= 0xD7A3 ? ((c - 0xAC00) % 28 ? a : b) : (/[013678lmnLMN]/.test(ch) ? a : b); };
 const kakao = (a) => "https://map.kakao.com/?q=" + encodeURIComponent(a.addr.replace(/\s*,.*$/, "").replace(/\(.*?\)/g, "").trim() + " " + a.n);
 
 function feeLines(a) {
@@ -148,19 +149,19 @@ function main() {
     const withFee = rows.filter((r) => r.h && r.h[0] != null && r.h[0] >= LOWFEE).map((r) => r.h[0]).sort((x, y) => x - y);
     const med = withFee.length ? withFee[Math.floor(withFee.length / 2)] : 0;
     const FAQ = [
-      [`${gu}에는 학원이 몇 곳 있나요?`, `교육청에 신고된 곳은 학원 ${nh.toLocaleString()}곳, 교습소 ${nt.toLocaleString()}곳으로 모두 ${rows.length.toLocaleString()}곳입니다(목록 정리 ${TODAY}).`],
-      [`${gu}에서 학원이 가장 많은 동네는 어디인가요?`, zc.length ? `${zc.slice(0, 3).map(([z, n]) => `${z} ${n.toLocaleString()}곳`).join(", ")} 순입니다.` : ""],
-      [`${gu} 수학·영어 학원은 몇 곳인가요?`, `수학 ${cnt.math.toLocaleString()}곳, 영어 ${cnt.english.toLocaleString()}곳, 국어·논술 ${cnt.korean.toLocaleString()}곳, 과학 ${cnt.science.toLocaleString()}곳입니다. 한 학원이 여러 과목을 신고한 경우 과목마다 셉니다.`],
-      [`${gu} 고등 학원비는 보통 얼마인가요?`, med ? `교육청에 고등 과정 교습비를 신고한 ${withFee.length.toLocaleString()}곳의 최저 신고액 가운데값은 월 ${won(med)}입니다. 신고액이라 실제 수강료·교재비와 다를 수 있으니 상담 때 확인하세요.` : ""],
+      [`${gu}에는 학원이 몇 곳 있나요?`, `교육청에 신고된 곳은 학원 ${nh.toLocaleString()}곳, 교습소 ${nt.toLocaleString()}곳으로 모두 ${rows.length.toLocaleString()}곳이에요(목록 정리 ${TODAY}).`],
+      [`${gu}에서 학원이 가장 많은 동네는 어디인가요?`, zc.length ? `${zc.slice(0, 3).map(([z, n]) => `${z} ${n.toLocaleString()}곳`).join(", ")} 순이에요.` : ""],
+      [`${gu} 수학·영어 학원은 몇 곳인가요?`, `수학 ${cnt.math.toLocaleString()}곳, 영어 ${cnt.english.toLocaleString()}곳, 국어·논술 ${cnt.korean.toLocaleString()}곳, 과학 ${cnt.science.toLocaleString()}곳이에요. 한 학원이 여러 과목을 신고한 경우 과목마다 따로 셌어요.`],
+      [`${gu} 고등 학원비는 보통 얼마인가요?`, med ? `교육청에 고등 과정 교습비를 신고한 ${withFee.length.toLocaleString()}곳의 최저 신고액 가운데값은 월 ${won(med)}이에요. 신고액이라 실제 수강료·교재비와 다를 수 있으니 상담 때 확인하세요.` : ""],
     ].filter((x) => x[1]);
     const faqHtml = `<section class="sp-faq"><h2>자주 묻는 질문</h2>${FAQ.map(([q, a], i) => `<details${i === 0 ? " open" : ""}><summary>${E(q)}</summary><p>${E(a)}</p></details>`).join("")}</section>`;
     const faqLd = [{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
       { "@context": "https://schema.org", "@type": "ItemList", name: `부산 ${gu} 학원`, numberOfItems: rows.length, itemListElement: rows.slice(0, 100).map((r, i) => ({ "@type": "ListItem", position: i + 1, url: BASE + r.url, name: r.n })) }];
     write(`busan/${slug}/index.html`, shell({
       title: `부산 ${gu} 학원 ${rows.length.toLocaleString()}곳 — 권역별 목록 · 클래스픽`,
-      desc: `부산 ${gu} 학원 ${nh.toLocaleString()}곳과 교습소 ${nt.toLocaleString()}곳을 ${zones.slice(0, 4).join(", ")} 등 권역별로 정리했습니다. 수학 ${cnt.math} · 영어 ${cnt.english} · 국어 ${cnt.korean} · 과학 ${cnt.science}곳. 교육청 신고 자료 기준.`,
+      desc: `부산 ${gu} 학원 ${nh.toLocaleString()}곳과 교습소 ${nt.toLocaleString()}곳을 ${zones.slice(0, 4).join(", ")} 등 권역별로 정리했어요. 수학 ${cnt.math} · 영어 ${cnt.english} · 국어 ${cnt.korean} · 과학 ${cnt.science}곳. 교육청 신고 자료 기준.`,
       url: `/busan/${slug}/`, crumbs: [["부산 학원", "/busan/"], [gu, `/busan/${slug}/`]], nav: "busan", ld: faqLd,
-      body: `<p class="sp-k">부산 ${E(gu)} · 학원과 교습소</p><h1>${E(gu)} 학원 ${rows.length.toLocaleString()}곳</h1><p class="sp-lead">교육청에 신고된 ${E(gu)} 학원 ${nh.toLocaleString()}곳과 교습소 ${nt.toLocaleString()}곳을 권역별로 모았습니다. 이름을 누르면 학원비·정원·같은 건물 학원을 볼 수 있습니다.</p><a class="sp-cta" href="/explore.html?gu=${encodeURIComponent(gu)}">${E(gu)} 학원비 비교하기</a>${subjNav("")}${secs}${faqHtml}`,
+      body: `<p class="sp-k">부산 ${E(gu)} · 학원과 교습소</p><h1>${E(gu)} 학원 ${rows.length.toLocaleString()}곳</h1><p class="sp-lead">교육청에 신고된 ${E(gu)} 학원 ${nh.toLocaleString()}곳과 교습소 ${nt.toLocaleString()}곳을 권역별로 모았어요. 이름을 누르면 학원비·정원·같은 건물 학원을 볼 수 있어요.</p><a class="sp-cta" href="/explore.html?gu=${encodeURIComponent(gu)}">${E(gu)} 학원비 비교하기</a>${subjNav("")}${secs}${faqHtml}`,
     }));
     urls.push([`/busan/${slug}/`, "0.8"]); nPages++;
 
@@ -168,9 +169,9 @@ function main() {
       const sr = rows.filter((r) => (r.f || "").includes(key)); if (!sr.length) continue;
       write(`busan/${slug}/${sslug}/index.html`, shell({
         title: `부산 ${gu} ${word}학원 ${sr.length.toLocaleString()}곳 — 클래스픽`,
-        desc: `부산 ${gu} ${word} 학원·교습소 ${sr.length.toLocaleString()}곳 목록. 권역, 세부 과목, 주소를 교육청 신고 자료 그대로 정리했습니다.`,
+        desc: `부산 ${gu} ${word} 학원·교습소 ${sr.length.toLocaleString()}곳 목록. 권역, 세부 과목, 주소를 교육청 신고 자료 그대로 정리했어요.`,
         url: `/busan/${slug}/${sslug}/`, crumbs: [["부산 학원", "/busan/"], [gu, `/busan/${slug}/`], [word, `/busan/${slug}/${sslug}/`]], nav: "busan",
-        body: `<p class="sp-k">부산 ${E(gu)} · ${E(word)}</p><h1>${E(gu)} ${E(word)}학원 ${sr.length.toLocaleString()}곳</h1><p class="sp-lead">교육청에 신고된 ${E(gu)}의 ${E(word)} 학원과 교습소입니다. 이름순으로 정리했고, 이름을 누르면 학원비와 같은 건물 학원을 볼 수 있습니다.</p><a class="sp-cta" href="/explore.html?gu=${encodeURIComponent(gu)}&amp;subj=${encodeURIComponent(key)}">${E(gu)} ${E(word)} 학원비 비교하기</a>${subjNav(sslug)}<ul class="sp-list">${sr.map(li).join("")}</ul>`,
+        body: `<p class="sp-k">부산 ${E(gu)} · ${E(word)}</p><h1>${E(gu)} ${E(word)}학원 ${sr.length.toLocaleString()}곳</h1><p class="sp-lead">교육청에 신고된 ${E(gu)}의 ${E(word)} 학원과 교습소예요. 이름순으로 정리했고, 이름을 누르면 학원비와 같은 건물 학원을 볼 수 있어요.</p><a class="sp-cta" href="/explore.html?gu=${encodeURIComponent(gu)}&amp;subj=${encodeURIComponent(key)}">${E(gu)} ${E(word)} 학원비 비교하기</a>${subjNav(sslug)}<ul class="sp-list">${sr.map(li).join("")}</ul>`,
       }));
       urls.push([`/busan/${slug}/${sslug}/`, "0.7"]); nPages++;
     }
@@ -195,7 +196,7 @@ function main() {
         desc: `${a.n}(${kind}) · ${a.addr}.${a.s ? " 과목: " + a.s + "." : ""}${fees.length ? " 교육청 신고 교습비 " + fees[0].replace(/<[^>]+>/g, "") + "." : ""} 같은 건물·같은 권역 ${first || ""} 학원과 학원 사이 동선도 함께 볼 수 있어요.`,
         url: a.url, crumbs: [["부산 학원", "/busan/"], [gu, `/busan/${slug}/`], [a.n, a.url]], ld: [ld],
         body: `<p class="sp-k">부산 ${E(gu)}${dong ? " " + E(dong) : ""}${a.z ? " · " + E(a.z) : ""}</p><h1>${E(a.n)}</h1>
-<p class="sp-lead">${E(a.n)}은(는) 부산 ${E(gu)}${dong ? " " + E(dong) : ""}에 있는 ${E(a.f || "")} ${E(kind)}입니다. 아래 정보는 교육청 신고 자료를 그대로 옮긴 것이에요.</p>
+<p class="sp-lead">${E(a.n)}${josa(a.n, "은", "는")} 부산 ${E(gu)}${dong ? " " + E(dong) : ""}에 있는 ${E(a.f || "")} ${E(kind)}${/[가-힣]/.test(kind.slice(-1)) && (kind.slice(-1).charCodeAt(0) - 0xAC00) % 28 ? "이에요" : "예요"}. 아래 정보는 교육청 신고 자료를 그대로 옮긴 것이에요.</p>
 <a class="sp-cta" href="/explore.html?gu=${encodeURIComponent(gu)}&amp;q=${encodeURIComponent(a.n)}">학원비 비교 · 동선에 담기</a><a class="sp-cta sub" href="${E(kakao(a))}" target="_blank" rel="noopener nofollow">카카오맵에서 위치 보기</a>
 <dl class="sp-dl">${facts}</dl>
 ${fees.length ? `<h2>교육청 신고 교습비 <small>과정별 인당 월 금액</small></h2><p class="sp-fee">${fees.join("<br>")}</p><p class="sp-note">학원이 교육청에 신고한 과정별 금액이에요. 실제 수강료·교재비와 다를 수 있으니 상담 때 확인하세요. 5만원 미만은 회당·특강 금액일 수 있어 「확인 필요」로 표시했어요.</p>` : ""}
@@ -203,7 +204,7 @@ ${a.fee ? `<h2>신고 과정</h2><p class="sp-note">${E(a.fee)}</p>` : ""}
 ${same.length ? `<h2>같은 건물 학원 <small>${E(a.b)}</small></h2><ul class="sp-mini">${same.map(mini).join("")}</ul>` : ""}
 ${near.length ? `<h2>${E(a.z)} ${E(first)} 학원 더 보기</h2><ul class="sp-mini">${near.map(mini).join("")}</ul>` : ""}
 <p><a class="sp-cta sub" href="/busan/${slug}/">${E(gu)} 학원 전체 목록</a></p>
-${OWN.test(a.n) ? `<p class="sp-off">이 학원은 클래스픽 운영사(교육인)가 직접 운영하는 학원입니다. 정보는 다른 학원과 똑같이 교육청 신고 자료를 그대로 옮겼습니다.</p>` : `<p class="sp-off">이 페이지는 ${E(a.n)}의 공식 페이지가 아니며, 클래스픽과 제휴 관계도 아닙니다. 학원 정보가 다르거나 이 페이지를 내리고 싶으시면 <a href="mailto:${MAIL}">${MAIL}</a> 로 학원 이름과 함께 알려 주세요.</p>`}`,
+${OWN.test(a.n) ? `<p class="sp-off">이 학원은 클래스픽 운영사(교육인)가 직접 운영하는 학원이에요. 정보는 다른 학원과 똑같이 교육청 신고 자료를 그대로 옮겼어요.</p>` : `<p class="sp-off">이 페이지는 ${E(a.n)}의 공식 페이지가 아니며, 클래스픽과 제휴 관계도 아니에요. 학원 정보가 다르거나 이 페이지를 내리고 싶으시면 <a href="mailto:${MAIL}">${MAIL}</a> 로 학원 이름과 함께 알려 주세요.</p>`}`,
       }));
       urls.push([a.url, "0.6"]); nPages++;
     }
@@ -211,9 +212,9 @@ ${OWN.test(a.n) ? `<p class="sp-off">이 학원은 클래스픽 운영사(교육
 
   write("busan/index.html", shell({
     title: `부산 학원 ${total.toLocaleString()}곳 — 구별·과목별 목록 · 클래스픽`,
-    desc: `부산 16개 구·군 학원·교습소 ${total.toLocaleString()}곳을 구별, 수학·영어·국어·과학 과목별로 정리했습니다. 교육청 신고 자료 기준.`,
+    desc: `부산 16개 구·군 학원·교습소 ${total.toLocaleString()}곳을 구별, 수학·영어·국어·과학 과목별로 정리했어요. 교육청 신고 자료 기준.`,
     url: "/busan/", crumbs: [["부산 학원", "/busan/"]], nav: "busan",
-    body: `<p class="sp-k">부산 16개 구·군</p><h1>부산 학원 ${total.toLocaleString()}곳, 구별로 보기</h1><p class="sp-lead">부산광역시교육청에 신고된 학원과 교습소를 구·군별, 과목별로 정리했습니다. 우리 동네 학원 목록을 고르고, 학원비와 동선은 학원 찾기에서 비교해 보세요.</p><a class="sp-cta" href="/explore.html">부산 학원비 비교하기</a><h2>구·군 고르기</h2><div class="sp-grid">${cards.map(([g, s, n]) => `<a href="/busan/${s}/"><b>${E(g)}</b><small>${n.toLocaleString()}곳</small></a>`).join("")}</div>`,
+    body: `<p class="sp-k">부산 16개 구·군</p><h1>부산 학원 ${total.toLocaleString()}곳, 구별로 보기</h1><p class="sp-lead">부산광역시교육청에 신고된 학원과 교습소를 구·군별, 과목별로 정리했어요. 우리 동네 학원 목록을 고르고, 학원비와 동선은 학원 찾기에서 비교해 보세요.</p><a class="sp-cta" href="/explore.html">부산 학원비 비교하기</a><h2>구·군 고르기</h2><div class="sp-grid">${cards.map(([g, s, n]) => `<a href="/busan/${s}/"><b>${E(g)}</b><small>${n.toLocaleString()}곳</small></a>`).join("")}</div>`,
   }));
   nPages++;
 
