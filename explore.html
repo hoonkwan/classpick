@@ -76,5 +76,14 @@
 
 <footer class="xfoot"><div class="xw">클래스픽 · 부산 학원 정보 출처: 한국교육학술정보원 나이스 교육정보 개방포털 「학원교습소정보」(부산광역시교육청 신고 자료). 클래스픽은 교육인(대표 윤훈관)이 운영하며, 운영사 직영 학원은 「광고」 표시와 함께 맨 위에 보여 줍니다. 정정·삭제 요청: class-pick@naver.com · <a href="busan/">구별 학원 목록</a> · <a href="privacy.html">개인정보처리방침</a></div></footer>
 <script src="js/explore.js"></script>
+<style>
+.xrefine{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));z-index:25;transform:translate(-50%,12px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font-weight:700;font-size:14px;box-shadow:0 10px 28px rgba(0,0,0,.16);transition:opacity .2s,transform .25s;max-width:calc(100% - 140px);white-space:nowrap}
+.xrefine span{overflow:hidden;text-overflow:ellipsis;color:var(--sub);font-weight:500}
+.xf{scroll-margin-top:84px}
+.xrefine.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+@media (prefers-reduced-motion:reduce){.xrefine{transition:none}}
+</style>
+<button type="button" class="xrefine" id="refine" aria-label="찾기 조건 바꾸기">조건 바꾸기 <span id="refine-n"></span></button>
+<script>/* 목록을 한참 내려도 조건을 바로 바꿀 수 있게 */(function(){var b=document.getElementById("refine"),f=document.querySelector(".xf"),l=document.getElementById("list"),n=document.getElementById("refine-n"),c=document.getElementById("count");if(!b||!f||!("IntersectionObserver"in window))return;var fv=true,lv=false;function upd(){b.classList.toggle("on",!fv&&lv);n.textContent=c?c.textContent.replace(/건물 조건 풀기/,"").trim():""}new IntersectionObserver(function(e){fv=e[0].isIntersecting;upd()}).observe(f);new IntersectionObserver(function(e){lv=e[0].isIntersecting;upd()}).observe(l);if(c)new MutationObserver(upd).observe(c,{childList:true,subtree:true,characterData:true});b.addEventListener("click",function(){var r=matchMedia("(prefers-reduced-motion: reduce)").matches;f.scrollIntoView({behavior:r?"auto":"smooth",block:"start"});var g=document.getElementById("f-gu");if(g)setTimeout(function(){g.focus({preventScroll:true})},r?0:400)})})();</script>
 </body>
 </html>

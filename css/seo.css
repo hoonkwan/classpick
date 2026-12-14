@@ -10,6 +10,8 @@
 .sp-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
 .sp-list li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;padding:12px 2px;border-bottom:1px solid var(--line);font-size:14.5px}
 .sp-list a{text-decoration:none}.sp-list a:hover b{text-decoration:underline}
+/* 이름 글자만이 아니라 줄 전체를 누르면 열리게 (휴대폰 손가락 크기) */
+.sp-list li{position:relative}.sp-list li:has(a)::before{content:"";position:absolute;inset:0;pointer-events:none;transition:background .15s}.sp-list li:has(a):hover::before{background:rgba(15,118,110,.05)}.sp-list a::after{content:"";position:absolute;inset:0}
 .sp-list b{font-size:15.5px;letter-spacing:-.02em}.sp-list span{color:var(--sub);font-size:13px;margin-left:6px}
 .sp-list p{margin:0;color:var(--ink2);font-size:13.5px}
 .sp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 0}

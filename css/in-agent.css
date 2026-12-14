@@ -103,3 +103,25 @@ button.in-mine:hover i,button.in-mine:focus-visible i{opacity:1}
   html.in-open body{overflow:hidden}
 }
 @media (prefers-reduced-motion:reduce){.in-typing i{animation:none}.in-log-wrap{scroll-behavior:auto}.in-orb{transition:none}}
+
+/* ── 아이엔 새 얼굴 (12-14): 하얀 찹쌀떡 몸 + 머리 위 새싹 하나. 몸·눈·볼·팔다리 모양만 바꾸고 움직임은 그대로 ── */
+.inavatar-body{left:11%;top:24%;width:78%;aspect-ratio:1.14/1;border-radius:50% 50% 46% 46%/58% 58% 42% 42%;background:radial-gradient(120% 100% at 38% 26%,#fff 0,#fffdf8 42%,#f7efe3 78%,#efe3d2 100%);box-shadow:inset -3px -5px 8px #d9c6ad55,0 3px 6px #9a7a5a22}
+.inavatar-body::after{border:1.5px solid #e4d3bd;border-color:#e4d3bd}
+.inavatar-shine{left:46%;top:-17%;width:8%;height:20%;border-radius:4px;background:#7fb069;filter:none;transform:rotate(4deg);transform-origin:50% 100%}
+.inavatar-shine::before,.inavatar-shine::after{content:"";position:absolute;top:-38%;width:300%;height:70%;background:#8fc177;border:1px solid #6e9f59;border-radius:0 100% 0 100%}
+.inavatar-shine::before{right:40%;transform:rotate(-8deg);border-radius:100% 0 100% 0}
+.inavatar-shine::after{left:40%;transform:rotate(8deg)}
+.inavatar-eyes{left:30%;right:30%;top:41%}
+.inavatar-eyes i{position:relative;width:16%;padding-bottom:19%;background:#2e2a28;box-shadow:none}
+.inavatar-eyes i::after{content:"";position:absolute;left:22%;top:16%;width:38%;height:38%;border-radius:50%;background:#fff}
+.inavatar-cheek{top:59%;width:15%;height:9%;background:#ffadb4;opacity:.8;filter:blur(.6px)}
+.inavatar-cheek--left{left:14%}.inavatar-cheek--right{right:14%}
+.inavatar-smile{left:45.5%;top:57%;width:9%;height:6%;border-bottom:1.6px solid #4a3b36;border-left:0;border-right:0}
+.inavatar--greeting .inavatar-smile{height:8%;border-bottom-width:1.8px}
+.inavatar-arm{top:56%;width:11%;height:15%;background:linear-gradient(90deg,#fffaf2,#efe2cf);box-shadow:0 0 0 1px #e4d3bd}
+.inavatar-arm i{display:none}
+.inavatar-arm--left{left:6%}.inavatar-arm--right{right:6%}
+.inavatar-leg{top:80%;width:12%;height:9%;background:#f6ecdf;box-shadow:0 0 0 1px #e4d3bd}
+.inavatar-leg i{display:none}
+.inavatar-leg--left{left:31%}.inavatar-leg--right{right:31%}
+.inavatar-shadow{bottom:4%}
