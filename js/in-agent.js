@@ -307,8 +307,8 @@
       var seen = lget("kyin:in:hint:" + cfg.key, 0);
       launcher.innerHTML = '<button type="button" class="in-orb" aria-label="' + esc(cfg.title || "아이엔") + '에게 물어보기">' + avatar(58, !seen) + '</button>';
       document.body.appendChild(launcher);
-      /* 말풍선은 처음부터 띄우지 않고, 20초 넘게 머문 데스크톱 손님에게 한 번만 보였다가 15초 뒤 접는다 */
-      if (!seen) {
+      /* 12-14 대표 지시로 저절로 뜨는 말풍선은 끔 (cfg.hintPopup: true 일 때만) */
+      if (!seen && cfg.hintPopup) {
         setTimeout(function () {
           if (open || lget("kyin:in:hint:" + cfg.key, 0) || (window.innerWidth && window.innerWidth <= 640)) return;
           if (!launcher || launcher.querySelector(".in-hint")) return;
