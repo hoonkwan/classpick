@@ -941,6 +941,14 @@ function gxWeek(cs){
         return'<a class="gx-blk s'+idx(SUBJ,x.c.subject)+(lanes>1?' thin':'')+'" href="#/'+(x.c.area==="사직"?"sajik":"centum")+'/list?g=예비고1" style="top:'+((x.sl.s-lo)/H*100)+'%;height:'+((x.sl.e-x.sl.s)/H*100)+'%;left:'+(x.k*w)+'%;width:'+w+'%" title="'+esc(x.c.name+" · "+x.sl.start+"–"+x.sl.end+(x.c.teacher?" · "+x.c.teacher:""))+'"><span>'+esc(x.c.name)+'</span><small>'+esc(x.sl.start)+'</small></a>'}).join("")+'</div>'}).join("")
     +'</div></div>';
 }
+/* 첫 화면 찾기: 고른 조건의 실제 수업 수를 버튼에 바로 보여 준다 */
+function fxSel(f){var v=function(n){var x=f.querySelector('input[name="'+n+'"]:checked');return x?x.value:""};return{a:v("a"),g:v("g"),s:v("s")}}
+function fxCount(q){var reg=REGIONS.filter(function(r){return r.slug===q.a})[0],set=null;GCHIPS.forEach(function(x){if(x[0]===q.g)set=x[2]});
+  return ALL.filter(function(c){return(!reg||c.area===reg.area)&&(!set||c.grades.some(function(v){return set.indexOf(v)>=0}))&&(!q.s||c.subject===q.s)}).length}
+function fxUpd(f){var q=fxSel(f),n=fxCount(q),reg=REGIONS.filter(function(r){return r.slug===q.a})[0],b=document.getElementById("fx-go");if(!b)return;
+  b.textContent=n?(reg?reg.area+" · ":"")+q.g+(q.s?" · "+q.s:"")+" 수업 "+n+"개 보기":"이 조건은 아직 수업이 없어요 · 다른 조건 보기";b.disabled=!n}
+function fxGo(f){var q=fxSel(f);try{localStorage.setItem(K_REGION,q.a)}catch(e){}location.hash="#/"+q.a+"/list?g="+enc(q.g)+(q.s?"&s="+enc(q.s):"");return false}
+window.fxUpd=fxUpd;window.fxGo=fxGo;
 function vGate(){
   var recent=lget(K_REGION,"");
   var demoArea="센텀",demo=ALL.filter(function(c){return c.area===demoArea&&c.prog==="PRE H"&&c.slots.length});
@@ -949,22 +957,25 @@ function vGate(){
   var slug=function(area){return area==="사직"?"sajik":"centum"};
   var nAc=uniq(ALL.map(function(c){return c.academy})).length;
   return'<div class="mp gx">'
-    /* 들어오자마자 아이엔 — 위 절반은 대화로 수업 찾기, 아래는 기존 시간표 */
-    +'<section class="mp-hero in-top" aria-label="아이엔과 수업 찾기"><div class="mp-hero-bg"></div><div class="in-top-in">'
-    +'<div class="in-top-copy">'
-    +'<h1 class="in-top-h1">우리 아이한테 맞는 수업,<br>아이엔한테 물어보세요</h1>'
-    +'<p class="in-top-sub">학년, 과목, 지금 성적과 목표만 답하면 센텀·사직 '+nAc+'개 학원의 수업 '+ALL.length+'개 중에서 목표에 맞는 수업을 골라 드려요. 버튼만 눌러도 되고, 한 문장으로 써도 돼요.</p>'
-    +'<button type="button" class="in-top-skip" onclick="document.getElementById(\'tt\').scrollIntoView({behavior:\'smooth\'})">시간표부터 볼게요 ↓</button></div>'
-    +'<div class="in-top-chat" id="in-top-here"></div></div></section>'
-    +'<section class="mp-hero gx-hero" id="tt"><div class="mp-hero-bg"></div><div class="mp-hero-in gx-hero-in"><div class="gx-copy">'
-    +''
-    +'<h1 class="mp-h1 gx-h1"><span class="ln">다니는 학원 시간표,</span><br><span class="ln">겹치는지 바로 보여요</span></h1>'
-    +'<p class="mp-sub">학원마다 전화해서 요일, 시간, 선생님을 물어볼 필요 없어요. 동네, 학년, 과목을 고르고 듣고 싶은 수업을 담으면 시간이 겹치는지 바로 보여요.</p>'
-    +'<div class="gx-regions">'+REGIONS.map(function(g){var st=regStats(g.area);
-      return'<a class="gx-reg" href="#/'+g.slug+'">'+(recent===g.slug?'<em>최근</em>':'')+'<b>'+g.area+'</b><span>수업 '+st.n+' · 선생님 '+st.teachers+'</span></a>'}).join("")+'</div></div>'
+    /* 첫 화면 (2026-12-19 개편): 동네·학년·과목을 바로 고르는 찾기 + 실제 주간 시간표. 아이엔 대화는 바로 아래 */
+    +'<section class="mp-hero gx-hero fx-hero" id="tt"><div class="mp-hero-bg"></div><div class="mp-hero-in gx-hero-in"><div class="gx-copy">'
+    +'<h1 class="mp-h1 gx-h1"><span class="ln">학원 시간표,</span><br><span class="ln">전화 안 돌려도 다 보여요</span></h1>'
+    +'<p class="mp-sub">센텀·사직 '+nAc+'개 학원 수업 '+ALL.length+'개를 같은 기준으로 정리했어요. 고르면 바로 보이고, 담으면 시간이 겹치는지 알려 줘요.</p>'
+    +'<form class="fx-pick" id="fx-pick" onsubmit="return fxGo(this)" onchange="fxUpd(this)">'
+      +'<fieldset><legend>동네</legend><div class="fx-row">'+REGIONS.map(function(g,i){return'<label><input type="radio" name="a" value="'+g.slug+'"'+((recent?recent===g.slug:i===0)?' checked':'')+'><span>'+g.area+'</span></label>'}).join("")+'</div></fieldset>'
+      +'<fieldset><legend>학년</legend><div class="fx-row">'+GCHIPS.map(function(g,i){return'<label><input type="radio" name="g" value="'+esc(g[0])+'"'+(i===0?' checked':'')+'><span>'+esc(g[1])+'</span></label>'}).join("")+'</div></fieldset>'
+      +'<fieldset><legend>과목</legend><div class="fx-row"><label><input type="radio" name="s" value="" checked><span>전체</span></label>'+SUBJ.map(function(x){return'<label><input type="radio" name="s" value="'+x+'"><span>'+x+'</span></label>'}).join("")+'</div></fieldset>'
+      +'<button type="submit" class="fx-go" id="fx-go">수업 보기</button>'
+      +'<p class="fx-note">로그인 없이 볼 수 있어요 · 학원이 공개한 시간표 기준</p>'
+    +'</form></div>'
     +(demo.length?'<figure class="gx-demo"><figcaption><span>'+esc(demoArea)+' · 예비고1 겨울 PRE H</span><b>실제 시간표 · 수업 '+demo.length+'개</b></figcaption>'+gxWeek(demo)
       +'<div class="gx-legend">'+SUBJ.filter(function(s){return demo.some(function(c){return c.subject===s})}).map(function(s){return'<span class="s'+idx(SUBJ,s)+'">'+s+'</span>'}).join("")+'<a href="#/'+slug(demoArea)+'/list?g=예비고1">이 시간표 열기</a></div></figure>':'')
     +'</div></section>'
+    +'<section class="mp-hero in-top fx-in" aria-label="아이엔과 수업 찾기"><div class="mp-hero-bg"></div><div class="in-top-in">'
+    +'<div class="in-top-copy">'
+    +'<h2 class="in-top-h1">조건을 말로 하고 싶다면,<br>아이엔한테 물어보세요</h2>'
+    +'<p class="in-top-sub">「고1 수학 3등급인데 2등급 가고 싶어요」처럼 한 문장으로 쓰거나 버튼만 눌러도 돼요. 수업 '+ALL.length+'개 중에서 목표에 맞는 수업을 골라 드려요.</p></div>'
+    +'<div class="in-top-chat" id="in-top-here"></div></div></section>'
     +'<section class="mp-sec"><div class="mp-sec-in"><div class="mp-sec-h"><h2>학년으로 바로 보기</h2><p>학년을 누르면 그 동네 시간표에서 그 학년 수업만 보여요.</p></div>'
       +'<div class="gx-grades">'+GCHIPS.map(function(g){var inG=function(c){return c.grades.some(function(v){return g[2].indexOf(v)>=0})};
         var per=REGIONS.map(function(r){return{r:r,n:ALL.filter(function(c){return c.area===r.area&&inG(c)}).length}}).filter(function(x){return x.n});
@@ -1093,6 +1104,7 @@ function render(){
   if(window.CPS)CPS.leave();
   var gate=!r.reg&&!r.sub;
   if(window.CPF){CPF.ensureFloating();CPF.route(gate?"gate":(r.reg?"":r.sub));if(gate)CPF.mountTop(document.getElementById("in-top-here"))}
+  if(gate){var fxf=document.getElementById("fx-pick");if(fxf)fxUpd(fxf)}
 }
 var toastT;
 function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("on")},2000)}
