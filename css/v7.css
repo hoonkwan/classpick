@@ -468,3 +468,23 @@ body{background:#fff}
   .in-top-h1{word-break:keep-all}
 }
 @media(max-width:620px){.in-priv{font-size:12px}}
+
+/* ── 첫 화면 찾기 (2026-12-19): 동네·학년·과목 고르기 + 실제 수 ── */
+.fx-pick{margin-top:26px;display:grid;gap:14px;max-width:560px}
+.fx-pick fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:44px 1fr;align-items:center;gap:10px}
+.fx-pick legend{float:left;padding:0;font-size:13px;font-weight:700;color:var(--nsub)}
+.fx-row{display:flex;flex-wrap:wrap;gap:6px}
+.fx-row label{position:relative;cursor:pointer}
+.fx-row input{position:absolute;opacity:0;width:1px;height:1px}
+.fx-row span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--nline);background:#fff;font-size:14.5px;font-weight:600;color:var(--ntext);transition:background .15s,border-color .15s}
+.fx-row label:hover span{border-color:#0F766E}
+.fx-row input:checked+span{background:#0F766E;border-color:#0F766E;color:#fff}
+.fx-row input:focus-visible+span{outline:3px solid #FFD166;outline-offset:2px}
+.fx-go{display:flex;align-items:center;justify-content:center;padding:0 20px;text-align:center;margin-top:6px;min-height:54px;border:0;border-radius:12px;background:#121514;color:#fff;font:inherit;font-size:16.5px;font-weight:800;cursor:pointer;letter-spacing:-.01em}
+.fx-go:hover{background:#0F766E}
+.fx-go:disabled{background:#C9CFCC;color:#4A524F;cursor:default}
+.fx-go:focus-visible{outline:3px solid #FFD166;outline-offset:2px}
+.fx-note{margin:0;font-size:12.5px;color:var(--nsub)}
+.fx-hero .gx-hero-in{padding-top:52px;padding-bottom:56px}
+.fx-in .in-top-h1{font-size:clamp(26px,3vw,36px)!important}
+@media (max-width:900px){.fx-pick fieldset{grid-template-columns:1fr;gap:6px}.fx-pick legend{float:none;margin-bottom:2px}.fx-row span{min-height:38px;padding:0 12px;font-size:14px}}
