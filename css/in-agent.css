@@ -125,3 +125,10 @@ button.in-mine:hover i,button.in-mine:focus-visible i{opacity:1}
 .inavatar-leg i{display:none}
 .inavatar-leg--left{left:31%}.inavatar-leg--right{right:31%}
 .inavatar-shadow{bottom:4%}
+
+/* 휴대폰 글자·터치 크기(12-21, 교육인 사이트와 같은 기준: 글자 12px 이상, 누르는 곳 44px) */
+@media (max-width: 760px) {
+  .in-priv { font-size: 12px; }
+  .gx-wk-hours span { font-size: 12px; }
+  .head a.logo, .hreg a, .gx-legend a { display: inline-flex; align-items: center; min-height: 44px; }
+}
