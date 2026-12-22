@@ -40,6 +40,8 @@ function write(rel, html) {
   fs.writeFileSync(f, html);
 }
 
+/* 검색어에 맞춘 짧은 지역 이름(12-21): 해운대구 → 해운대, 기장군 → 기장. 사람들이 '해운대 학원'처럼 찾는다. 중구·동구처럼 한 글자는 그대로. */
+function short(gu) { return gu.length > 2 ? gu.replace(/[구군]$/, "") : gu; }
 function shell({ title, desc, url, crumbs, body, ld, nav = "" }) {
   const bc = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: crumbs.map(([n, p], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: BASE + p })) };
   const lds = [bc].concat(ld || []).map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, "\\u003c")}</script>`).join("\n");
@@ -158,17 +160,17 @@ function main() {
     const faqLd = [{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
       { "@context": "https://schema.org", "@type": "ItemList", name: `부산 ${gu} 학원`, numberOfItems: rows.length, itemListElement: rows.slice(0, 100).map((r, i) => ({ "@type": "ListItem", position: i + 1, url: BASE + r.url, name: r.n })) }];
     write(`busan/${slug}/index.html`, shell({
-      title: `부산 ${gu} 학원 ${rows.length.toLocaleString()}곳 — 권역별 목록 · 클래스픽`,
+      title: `${short(gu)} 학원 ${rows.length.toLocaleString()}곳 — 부산 ${gu} 학원·교습소 권역별 목록 | 클래스픽`,
       desc: `부산 ${gu} 학원 ${nh.toLocaleString()}곳과 교습소 ${nt.toLocaleString()}곳을 ${zones.slice(0, 4).join(", ")} 등 권역별로 정리했어요. 수학 ${cnt.math} · 영어 ${cnt.english} · 국어 ${cnt.korean} · 과학 ${cnt.science}곳. 교육청 신고 자료 기준.`,
       url: `/busan/${slug}/`, crumbs: [["부산 학원", "/busan/"], [gu, `/busan/${slug}/`]], nav: "busan", ld: faqLd,
-      body: `<p class="sp-k">부산 ${E(gu)} · 학원과 교습소</p><h1>${E(gu)} 학원 ${rows.length.toLocaleString()}곳</h1><p class="sp-lead">교육청에 신고된 ${E(gu)} 학원 ${nh.toLocaleString()}곳과 교습소 ${nt.toLocaleString()}곳을 권역별로 모았어요. 이름을 누르면 학원비·정원·같은 건물 학원을 볼 수 있어요.</p><a class="sp-cta" href="/explore.html?gu=${encodeURIComponent(gu)}">${E(gu)} 학원비 비교하기</a>${subjNav("")}${secs}${faqHtml}`,
+      body: `<p class="sp-k">부산 ${E(gu)} · 학원과 교습소</p><h1>${E(short(gu))} 학원 ${rows.length.toLocaleString()}곳 — ${E(gu)} 권역별 목록</h1><p class="sp-lead">교육청에 신고된 ${E(gu)} 학원 ${nh.toLocaleString()}곳과 교습소 ${nt.toLocaleString()}곳을 권역별로 모았어요. 이름을 누르면 학원비·정원·같은 건물 학원을 볼 수 있어요.</p><a class="sp-cta" href="/explore.html?gu=${encodeURIComponent(gu)}">${E(gu)} 학원비 비교하기</a>${subjNav("")}${secs}${faqHtml}`,
     }));
     urls.push([`/busan/${slug}/`, "0.8"]); nPages++;
 
     for (const [key, sslug, word] of SUBJ) {
       const sr = rows.filter((r) => (r.f || "").includes(key)); if (!sr.length) continue;
       write(`busan/${slug}/${sslug}/index.html`, shell({
-        title: `부산 ${gu} ${word}학원 ${sr.length.toLocaleString()}곳 — 클래스픽`,
+        title: `${short(gu)} ${word}학원 ${sr.length.toLocaleString()}곳 — 부산 ${gu} ${word} 학원·교습소 | 클래스픽`,
         desc: `부산 ${gu} ${word} 학원·교습소 ${sr.length.toLocaleString()}곳 목록. 권역, 세부 과목, 주소를 교육청 신고 자료 그대로 정리했어요.`,
         url: `/busan/${slug}/${sslug}/`, crumbs: [["부산 학원", "/busan/"], [gu, `/busan/${slug}/`], [word, `/busan/${slug}/${sslug}/`]], nav: "busan",
         body: `<p class="sp-k">부산 ${E(gu)} · ${E(word)}</p><h1>${E(gu)} ${E(word)}학원 ${sr.length.toLocaleString()}곳</h1><p class="sp-lead">교육청에 신고된 ${E(gu)}의 ${E(word)} 학원과 교습소예요. 이름순으로 정리했고, 이름을 누르면 학원비와 같은 건물 학원을 볼 수 있어요.</p><a class="sp-cta" href="/explore.html?gu=${encodeURIComponent(gu)}&amp;subj=${encodeURIComponent(key)}">${E(gu)} ${E(word)} 학원비 비교하기</a>${subjNav(sslug)}<ul class="sp-list">${sr.map(li).join("")}</ul>`,
